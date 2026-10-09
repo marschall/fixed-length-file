@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.TrimmedStringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 import com.github.marschall.fixedlengthfile.FileDefinition.Version;
@@ -37,8 +38,8 @@ class FixedLengthFileParserTests {
       static final StringFieldDefinition FIELD1;
 
       static {
-        TYPE = new StringFieldDefinition("TYPE", 1, 0);
-        FIELD1 = new StringFieldDefinition("FIELD-1", 1, TYPE.getOffset() + TYPE.getLength());
+        TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+        FIELD1 = new TrimmedStringFieldDefinition("FIELD-1", 1, TYPE.getOffset() + TYPE.getLength());
       }
 
       static RecordDefinition definition() {
@@ -57,12 +58,12 @@ class FixedLengthFileParserTests {
       static final StringFieldDefinition S3;
       
       static {
-        TYPE = new StringFieldDefinition("TYPE", 1, 0);
-        FIELD2 = new StringFieldDefinition("FIELD-2", 3, TYPE.getOffset() + TYPE.getLength());
+        TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+        FIELD2 = new TrimmedStringFieldDefinition("FIELD-2", 3, TYPE.getOffset() + TYPE.getLength());
         FIELD3 = new UnsignedFieldDefinition("FIELD-3", 3, FIELD2.getOffset() + FIELD2.getLength());
-        S1 = new StringFieldDefinition("S1", 1, FIELD3.getOffset() + FIELD3.getLength());
-        S2 = new StringFieldDefinition("S2", 1, S1.getOffset() + S1.getLength());
-        S3 = new StringFieldDefinition("S3", 1, S2.getOffset() + S2.getLength());
+        S1 = new TrimmedStringFieldDefinition("S1", 1, FIELD3.getOffset() + FIELD3.getLength());
+        S2 = new TrimmedStringFieldDefinition("S2", 1, S1.getOffset() + S1.getLength());
+        S3 = new TrimmedStringFieldDefinition("S3", 1, S2.getOffset() + S2.getLength());
       }
 
       static RecordDefinition definition() {
@@ -72,7 +73,7 @@ class FixedLengthFileParserTests {
 
       static final class Segment1 {
 
-        static final SegmentFieldDefinition<StringFieldDefinition> S1_1 = new SegmentFieldDefinition<>(0, new StringFieldDefinition("S1-1", 1, 0));
+        static final SegmentFieldDefinition<StringFieldDefinition> S1_1 = new SegmentFieldDefinition<>(0, new TrimmedStringFieldDefinition("S1-1", 1, 0));
 
         static SegmentDefinition definition() {
           return new SegmentDefinition(0, R.S1, List.of(S1_1));
@@ -82,7 +83,7 @@ class FixedLengthFileParserTests {
 
       static final class Segment2 {
         
-        static final SegmentFieldDefinition<StringFieldDefinition> S2_1 = new SegmentFieldDefinition<>(1, new StringFieldDefinition("S2-1", 1, 0));
+        static final SegmentFieldDefinition<StringFieldDefinition> S2_1 = new SegmentFieldDefinition<>(1, new TrimmedStringFieldDefinition("S2-1", 1, 0));
 
         static SegmentDefinition definition() {
           return new SegmentDefinition(1, R.S2, List.of(S2_1));
@@ -92,7 +93,7 @@ class FixedLengthFileParserTests {
 
       static final class Segment3 {
 
-        static final SegmentFieldDefinition<StringFieldDefinition> S3_1 = new SegmentFieldDefinition<>(2, new StringFieldDefinition("S3-1", 1, 0));
+        static final SegmentFieldDefinition<StringFieldDefinition> S3_1 = new SegmentFieldDefinition<>(2, new TrimmedStringFieldDefinition("S3-1", 1, 0));
 
         static SegmentDefinition definition() {
           return new SegmentDefinition(2, R.S3, List.of(S3_1));
@@ -108,8 +109,8 @@ class FixedLengthFileParserTests {
       static final StringFieldDefinition FIELD1;
 
       static {
-        TYPE = new StringFieldDefinition("TYPE", 1, 0);
-        FIELD1 = new StringFieldDefinition("FIELD-1", 1, TYPE.getOffset() + TYPE.getLength());
+        TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+        FIELD1 = new TrimmedStringFieldDefinition("FIELD-1", 1, TYPE.getOffset() + TYPE.getLength());
       }
 
       static RecordDefinition definition() {

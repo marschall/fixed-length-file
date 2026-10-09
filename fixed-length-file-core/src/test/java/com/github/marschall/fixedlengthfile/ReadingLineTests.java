@@ -22,6 +22,8 @@ import org.junit.jupiter.api.Test;
 import org.openjdk.jol.info.ClassLayout;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.TrimmedStringFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.VarbatimStringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 import com.github.marschall.fixedlengthfile.FileDefinition.Version;
@@ -33,8 +35,8 @@ class ReadingLineTests {
   private static final FileDefinition FILE_DEFINITION1 = new FileDefinition(Version.of(1, 0), List.of(R1.definition()));
   private static final FileDefinition FILE_DEFINITION2 = new FileDefinition(Version.of(1, 0), List.of(R2.definition()));
 
-  private static final String LINE1 = "RFi\u00E9ld1Fi\u00E9ld  i\u00E9ld3  \u00E9l        12";
-  private static final String LINE2 = "RFi\u00E9ld2Fi\u00E9l    \u00E9ld4  \u00E9ld       34";
+  private static final String LINE1 = "RFi\u00E9ld1Fi\u00E9ld  i\u00E9ld3  \u00E9l        12 ";
+  private static final String LINE2 = "RFi\u00E9ld2Fi\u00E9l    \u00E9ld4  \u00E9ld       34 ";
   private static final String LINE3 = "RY20260809205213205214561234567890122";
 
   static final class R1 {
@@ -46,21 +48,21 @@ class ReadingLineTests {
     static final StringFieldDefinition FIELD4;
     static final StringFieldDefinition FIELD5;
     static final UnsignedFieldDefinition FIELD6;
-    static final UnsignedFieldDefinition FIELD7;
+    static final StringFieldDefinition FIELD8;
 
     static {
-      TYPE = new StringFieldDefinition("TYPE", 1, 0);
-      FIELD1 = new StringFieldDefinition("FIELD-1", 6, TYPE.getOffset() + TYPE.getLength());
-      FIELD2 = new StringFieldDefinition("FIELD-2", 6, FIELD1.getOffset() + FIELD1.getLength());
-      FIELD3 = new StringFieldDefinition("FIELD-3", 6, FIELD2.getOffset() + FIELD1.getLength());
-      FIELD4 = new StringFieldDefinition("FIELD-4", 6, FIELD3.getOffset() + FIELD3.getLength());
-      FIELD5 = new StringFieldDefinition("FIELD-5", 6, FIELD4.getOffset() + FIELD4.getLength());
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+      FIELD1 = new TrimmedStringFieldDefinition("FIELD-1", 6, TYPE.getOffset() + TYPE.getLength());
+      FIELD2 = new TrimmedStringFieldDefinition("FIELD-2", 6, FIELD1.getOffset() + FIELD1.getLength());
+      FIELD3 = new TrimmedStringFieldDefinition("FIELD-3", 6, FIELD2.getOffset() + FIELD1.getLength());
+      FIELD4 = new TrimmedStringFieldDefinition("FIELD-4", 6, FIELD3.getOffset() + FIELD3.getLength());
+      FIELD5 = new TrimmedStringFieldDefinition("FIELD-5", 6, FIELD4.getOffset() + FIELD4.getLength());
       FIELD6 = new UnsignedFieldDefinition("FIELD-6", 2, FIELD5.getOffset() + FIELD5.getLength());
-      FIELD7 = new UnsignedFieldDefinition("FIELD-7", 2, FIELD6.getOffset() + FIELD6.getLength());
+      FIELD8 = new VarbatimStringFieldDefinition("FIELD-8", 1, FIELD6.getOffset() + FIELD6.getLength());
     }
 
     static RecordDefinition definition() {
-      return new FixedLengthRecordDefinition("R", List.of(TYPE, FIELD1, FIELD2, FIELD3, FIELD4, FIELD5, FIELD6));
+      return new FixedLengthRecordDefinition("R", List.of(TYPE, FIELD1, FIELD2, FIELD3, FIELD4, FIELD5, FIELD6, FIELD8));
     }
 
   }
@@ -75,7 +77,7 @@ class ReadingLineTests {
     static final UnsignedFieldDefinition EXPONENT_FIELD;
     
     static {
-      TYPE = new StringFieldDefinition("TYPE", 1, 0);
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
       DATE_FIELD = new UnsignedFieldDefinition("DATE-FIELD", 8, TYPE.getOffset() + TYPE.getLength());
       TIME_FIELD6 = new UnsignedFieldDefinition("TIME-FIELD-6", 6, DATE_FIELD.getOffset() + DATE_FIELD.getLength());
       TIME_FIELD8 = new UnsignedFieldDefinition("TIME-FIELD-8", 8, TIME_FIELD6.getOffset() + TIME_FIELD6.getLength());
@@ -95,8 +97,8 @@ class ReadingLineTests {
     static final StringFieldDefinition SEGMENT_INDICATOR;
 
     static {
-      TYPE = new StringFieldDefinition("TYPE", 1, 0);
-      SEGMENT_INDICATOR = new StringFieldDefinition("SEG-IND1", 1, TYPE.getOffset() + TYPE.getLength());
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+      SEGMENT_INDICATOR = new TrimmedStringFieldDefinition("SEG-IND1", 1, TYPE.getOffset() + TYPE.getLength());
     }
 
     static RecordDefinition definition() {
@@ -137,7 +139,7 @@ class ReadingLineTests {
     var fileDefinition = FILE_DEFINITION1;
     var recordDefinition = fileDefinition.getRecordDefinition("R");
     assertNotNull(recordDefinition);
-    assertEquals(33, recordDefinition.getMaximumLength());
+    assertEquals(34, recordDefinition.getMaximumLength(), "maximum record length");
   }
 
   @Test
@@ -156,6 +158,7 @@ class ReadingLineTests {
           assertEquals("\u00E9l", line.readTrimmedString(R1.FIELD4));
           assertSame("", line.readTrimmedString(R1.FIELD5));
           assertEquals(12, line.readUnsignedInt(R1.FIELD6));
+          assertEquals(" ", line.readTrimmedString(R1.FIELD8));
 
         } else if (recordNumber == 1) {
           assertEquals("Fi\u00E9ld2", line.readTrimmedString(R1.FIELD1));
@@ -164,6 +167,7 @@ class ReadingLineTests {
           assertEquals("\u00E9ld", line.readTrimmedString(R1.FIELD4));
           assertSame("", line.readTrimmedString(R1.FIELD5));
           assertEquals(34, line.readUnsignedInt(R1.FIELD6));
+          assertEquals(" ", line.readTrimmedString(R1.FIELD8));
 
         } else {
           fail(() -> "unexpected record number: " + recordNumber);
@@ -225,7 +229,7 @@ class ReadingLineTests {
             fail(e);
             return;
           }
-          assertEquals(read, LINE1.length());
+          assertEquals(read, LINE1.length(), "line length");
           char[] expected = new char[content.length];
           LINE1.getChars(0, LINE1.length(), expected, 1);
           assertArrayEquals(expected, content);
@@ -263,6 +267,7 @@ class ReadingLineTests {
     assertEquals("\u00E9l", line.readTrimmedString(R1.FIELD4));
     assertSame("", line.readTrimmedString(R1.FIELD5));
     assertEquals(12, line.readUnsignedInt(R1.FIELD6));
+    assertEquals(" ", line.readTrimmedString(R1.FIELD8));
   }
 
   @Test
@@ -277,6 +282,7 @@ class ReadingLineTests {
     assertEquals("\u00E9ld", line.readTrimmedString(R1.FIELD4));
     assertSame("", line.readTrimmedString(R1.FIELD5));
     assertEquals(34, line.readUnsignedInt(R1.FIELD6));
+    assertEquals(" ", line.readTrimmedString(R1.FIELD8));
   }
 
   @Test

@@ -36,6 +36,8 @@ public class ConfigurationGenerator {
   private static final ClassName SIGNED_FIELD_DEFINITION = FIELD_DEFINITION.nestedClass("OffsetFieldDefinition").nestedClass("SignedFieldDefinition");
   private static final ClassName UNSIGNED_FIELD_DEFINITION = FIELD_DEFINITION.nestedClass("OffsetFieldDefinition").nestedClass("UnsignedFieldDefinition");
   private static final ClassName STRING_FIELD_DEFINITION = FIELD_DEFINITION.nestedClass("OffsetFieldDefinition").nestedClass("StringFieldDefinition");
+  private static final ClassName TRIMMED_STRING_FIELD_DEFINITION = STRING_FIELD_DEFINITION.nestedClass("TrimmedStringFieldDefinition");
+  private static final ClassName VERBATIM_STRING_FIELD_DEFINITION = STRING_FIELD_DEFINITION.nestedClass("VarbatimStringFieldDefinition");
   private static final ClassName SEGMENT_FIELD_DEFINITION = FIELD_DEFINITION.nestedClass("SegmentFieldDefinition");
   
   private static final ClassName FILE_DEFINITION = ClassName.get("com.github.marschall.fixedlengthfile", "FileDefinition");
@@ -47,13 +49,19 @@ public class ConfigurationGenerator {
   private static final ClassName LIST = ClassName.get("java.util", "List");
 
   private final SegmentIndicatorFieldIdStrategy segmentIndicatorFieldIdStrategy;
+  private final Set<String> verbatimFields;
 
-  public ConfigurationGenerator(SegmentIndicatorFieldIdStrategy segmentIndicatorFieldIdStrategy) {
+  private ConfigurationGenerator(SegmentIndicatorFieldIdStrategy segmentIndicatorFieldIdStrategy, Set<String> verbatimFields) {
     this.segmentIndicatorFieldIdStrategy = Objects.requireNonNull(segmentIndicatorFieldIdStrategy, "segmentIndicatorFieldIdStrategy");
+    this.verbatimFields = Objects.requireNonNull(verbatimFields, "verbatimFields");
   }
   
-  public ConfigurationGenerator() {
-    this(SegmentIndicatorFieldIdStrategy.trailingFieldIds());
+  public ConfigurationGenerator(SegmentIndicatorFieldIdStrategy segmentIndicatorFieldIdStrategy) {
+    this(segmentIndicatorFieldIdStrategy, Set.of());
+  }
+  
+  public ConfigurationGenerator(Set<String> trimmedFields) {
+    this(SegmentIndicatorFieldIdStrategy.trailingFieldIds(), trimmedFields);
   }
 
   public void generateTo(InterfaceVersion currentVersion, Set<String> interestingRecordTypes, Path interfacePath, Path outputDirectory, String packageName)
@@ -204,23 +212,24 @@ public class ConfigurationGenerator {
 
   }
 
-
-  private static FieldSpec buildFieldSpec(Field field) {
+  private FieldSpec buildFieldSpec(Field field) {
     String fieldId = field.id();
-    ClassName fieldType = getClassName(field.dataType());
+    ClassName fieldType = getFieldType(field.dataType());
+    ClassName concreteType = getConcreteType(field);
     return FieldSpec.builder(fieldType, fieldId, PUBLIC, STATIC, FINAL)
         .addJavadoc("<h2>$L</h2>", field.name())
         .addJavadoc("\n<p><pre>\n")
         .addJavadoc(field.description().replace("$", "$$")) // escape $
         .addJavadoc("\n</pre></p>")
-        .initializer("new $T($S, $L, $L)", fieldType, fieldId, field.length(), field.offset())
+        .initializer("new $T($S, $L, $L)", concreteType, fieldId, field.length(), field.offset())
         .build();
   }
-  
-  private static FieldSpec buildSegmentFieldSpec(int segmentIndex, Field field) {
+
+  private FieldSpec buildSegmentFieldSpec(int segmentIndex, Field field) {
     String fieldId = field.id();
-    ClassName delegateType = getClassName(field.dataType());
-    TypeName fieldType = ParameterizedTypeName.get(SEGMENT_FIELD_DEFINITION, delegateType);
+    ClassName typeParameter = getFieldType(field.dataType());
+    ClassName delegateType = getConcreteType(field);
+    TypeName fieldType = ParameterizedTypeName.get(SEGMENT_FIELD_DEFINITION, typeParameter);
     return FieldSpec.builder(fieldType, fieldId, PUBLIC, STATIC, FINAL)
         .addJavadoc("<h2>$L</h2>", field.name())
         .addJavadoc("\n<p><pre>\n")
@@ -230,11 +239,19 @@ public class ConfigurationGenerator {
         .build();
   }
 
-  private static ClassName getClassName(DataType dataType) {
+  private static ClassName getFieldType(DataType dataType) {
     return switch (dataType) {
       case CHAR -> STRING_FIELD_DEFINITION;
       case NUM -> UNSIGNED_FIELD_DEFINITION;
       case SNUM -> SIGNED_FIELD_DEFINITION;
+    };
+  }
+  
+  private ClassName getConcreteType(Field field) {
+    return switch (field.dataType()) {
+    case CHAR -> this.verbatimFields.contains(field.id()) ? VERBATIM_STRING_FIELD_DEFINITION : TRIMMED_STRING_FIELD_DEFINITION;
+    case NUM -> UNSIGNED_FIELD_DEFINITION;
+    case SNUM -> SIGNED_FIELD_DEFINITION;
     };
   }
 

@@ -64,10 +64,38 @@ public abstract sealed class FieldDefinition {
       return this.offset;
     }
 
-    public static final class StringFieldDefinition extends OffsetFieldDefinition {
+    public static abstract sealed class StringFieldDefinition extends OffsetFieldDefinition {
 
       public StringFieldDefinition(String name, int length, int offset) {
         super(name, length, offset);
+      }
+
+      abstract boolean isTrimmed();
+
+      public static final class TrimmedStringFieldDefinition extends StringFieldDefinition {
+
+        public TrimmedStringFieldDefinition(String name, int length, int offset) {
+          super(name, length, offset);
+        }
+
+        @Override
+        boolean isTrimmed() {
+          return true;
+        }
+
+      }
+
+      public static final class VarbatimStringFieldDefinition extends StringFieldDefinition {
+
+        public VarbatimStringFieldDefinition(String name, int length, int offset) {
+          super(name, length, offset);
+        }
+
+        @Override
+        boolean isTrimmed() {
+          return false;
+        }
+
       }
 
     }

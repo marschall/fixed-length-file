@@ -146,27 +146,34 @@ public final class BufferedReadingLine extends AbstractReadingLine implements Ch
     if (offset + length > this.length) {
       throw new IndexOutOfBoundsException();
     }
-    // initialize with end in case string is all spaces
-    int start = offset + length;
-    for (int i = 0; i < length; i++) {
-      char c = this.buffer[offset + i];
-      if (c != ' ') {
-        start = offset + i;
-        break;
+    int start;
+    int end;
+    if (field.isTrimmed()) {
+      // search last non space
+      // initialize with end in case string is all spaces
+      start = offset + length;
+      for (int i = 0; i < length; i++) {
+        char c = this.buffer[offset + i];
+        if (c != ' ') {
+          start = offset + i;
+          break;
+        }
       }
-    }
-    if (start == offset + length) {
-      // avoid allocation for the common case of an empty string
-      return "";
-    }
-    // search last non space
-    int end = offset + length - 1;
-    for (int l = end; l >= start; l--) {
-      char c = this.buffer[l];
-      if (c != ' ') {
-        end = l;
-        break;
+      if (start == offset + length) {
+        // avoid allocation for the common case of an empty string
+        return "";
       }
+      end = offset + length - 1;
+      for (int l = end; l >= start; l--) {
+        char c = this.buffer[l];
+        if (c != ' ') {
+          end = l;
+          break;
+        }
+      } 
+    } else {
+      start = offset;
+      end = offset + length - 1;
     }
     return new String(this.buffer, start, end - start + 1);
   }

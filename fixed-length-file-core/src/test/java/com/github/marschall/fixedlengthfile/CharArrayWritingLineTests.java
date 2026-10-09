@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.TrimmedStringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 
@@ -31,10 +32,10 @@ class CharArrayWritingLineTests {
     static final UnsignedFieldDefinition FIELD7;
 
     static {
-      TYPE = new StringFieldDefinition("TYPE", 1, 0);
-      FIELD1 = new StringFieldDefinition("FIELD-1", 6, TYPE.getOffset() + TYPE.getLength());
-      FIELD2 = new StringFieldDefinition("FIELD-2", 6, FIELD1.getOffset() + FIELD1.getLength());
-      FIELD3 = new StringFieldDefinition("FIELD-3", 6, FIELD2.getOffset() + FIELD1.getLength());
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+      FIELD1 = new TrimmedStringFieldDefinition("FIELD-1", 6, TYPE.getOffset() + TYPE.getLength());
+      FIELD2 = new TrimmedStringFieldDefinition("FIELD-2", 6, FIELD1.getOffset() + FIELD1.getLength());
+      FIELD3 = new TrimmedStringFieldDefinition("FIELD-3", 6, FIELD2.getOffset() + FIELD1.getLength());
       FIELD6 = new UnsignedFieldDefinition("FIELD-6", 2, FIELD3.getOffset() + FIELD3.getLength());
       FIELD7 = new UnsignedFieldDefinition("FIELD-7", 2, FIELD6.getOffset() + FIELD6.getLength());
     }
@@ -58,7 +59,7 @@ class CharArrayWritingLineTests {
     static final UnsignedFieldDefinition BIG_INTEGER_FIELD_EXPONENT;
 
     static {
-      TYPE = new StringFieldDefinition("TYPE", 1, 0);
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
       DATE_FIELD1 = new UnsignedFieldDefinition("DATE-FIELD1", 8, TYPE.getOffset() + TYPE.getLength());
       TIME_FIELD1 = new UnsignedFieldDefinition("TIME-FIELD1", 6, DATE_FIELD1.getOffset() + DATE_FIELD1.getLength());
       DATE_FIELD2 = new UnsignedFieldDefinition("DATE-FIELD2", 8, TIME_FIELD1.getOffset() + TIME_FIELD1.getLength());
@@ -82,7 +83,7 @@ class CharArrayWritingLineTests {
     static final UnsignedFieldDefinition BIG_INTEGER_FIELD_EXPONENT;
 
     static {
-      TYPE = new StringFieldDefinition("TYPE", 1, 0);
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
       BIG_INTEGER_FIELD = new UnsignedFieldDefinition("FIELD-6", 6, TYPE.getOffset() + TYPE.getLength());
       BIG_INTEGER_FIELD_EXPONENT = new UnsignedFieldDefinition("FIELD-7", 1, BIG_INTEGER_FIELD.getOffset() + BIG_INTEGER_FIELD.getLength());
     }

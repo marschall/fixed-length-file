@@ -106,26 +106,34 @@ final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
     int offset = baseOffset + field.getOffset();
     int length = field.getLength();
     // initialize with end in case string is all spaces
-    int start = offset + length;
-    for (int i = 0; i < length; i++) {
-      char c = readCharAt(offset + i);
-      if (c != ' ') {
-        start = offset + i;
-        break;
+
+    int start;
+    int end;
+    if (field.isTrimmed()) {
+      start = offset + length;
+      for (int i = 0; i < length; i++) {
+        char c = readCharAt(offset + i);
+        if (c != ' ') {
+          start = offset + i;
+          break;
+        }
       }
-    }
-    if (start == offset + length) {
-      // avoid allocation for the common case of an empty string
-      return "";
-    }
-    // search last non space
-    int end = offset + length - 1;
-    for (int l = end; l >= start; l--) {
-      char c = readCharAt(l);
-      if (c != ' ') {
-        end = l;
-        break;
+      if (start == offset + length) {
+        // avoid allocation for the common case of an empty string
+        return "";
       }
+      // search last non space
+      end = offset + length - 1;
+      for (int l = end; l >= start; l--) {
+        char c = readCharAt(l);
+        if (c != ' ') {
+          end = l;
+          break;
+        }
+      }
+    } else {
+      start = offset;
+      end = offset + length - 1;
     }
     int bufferLength = (int) (end - start) + 1;
     byte[] buffer = new byte[bufferLength];
