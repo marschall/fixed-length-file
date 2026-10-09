@@ -37,7 +37,7 @@ class ReadingLineTests {
 
   private static final String LINE1 = "RFi\u00E9ld1Fi\u00E9ld  i\u00E9ld3  \u00E9l        12 ";
   private static final String LINE2 = "RFi\u00E9ld2Fi\u00E9l    \u00E9ld4  \u00E9ld       34 ";
-  private static final String LINE3 = "RY20260809205213205214561234567890122";
+  private static final String LINE3 = "RY20260809205213205214561234567890122x";
 
   static final class R1 {
 
@@ -112,6 +112,7 @@ class ReadingLineTests {
       static final SegmentFieldDefinition<UnsignedFieldDefinition> TIME_FIELD8;
       static final SegmentFieldDefinition<UnsignedFieldDefinition> AMOUNT_FIELD;
       static final SegmentFieldDefinition<UnsignedFieldDefinition> EXPONENT_FIELD;
+      static final SegmentFieldDefinition<StringFieldDefinition> STRING_FIELD;
 
       static {
 
@@ -124,10 +125,12 @@ class ReadingLineTests {
             TIME_FIELD8.getDelegate().getOffset() + TIME_FIELD8.getDelegate().getLength()));
         EXPONENT_FIELD = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("EXPONENT-FIELD", 1,
             AMOUNT_FIELD.getDelegate().getOffset() + AMOUNT_FIELD.getDelegate().getLength()));
+        STRING_FIELD = new SegmentFieldDefinition<>(0, new VarbatimStringFieldDefinition("STRING-FIELD", 1,
+            EXPONENT_FIELD.getDelegate().getOffset() + EXPONENT_FIELD.getDelegate().getLength()));
       }
 
       static RecordDefinition.SegmentDefinition definition() {
-        return new RecordDefinition.SegmentDefinition(0, R3.SEGMENT_INDICATOR, List.of(DATE_FIELD, TIME_FIELD6, TIME_FIELD8, AMOUNT_FIELD, EXPONENT_FIELD));
+        return new RecordDefinition.SegmentDefinition(0, R3.SEGMENT_INDICATOR, List.of(DATE_FIELD, TIME_FIELD6, TIME_FIELD8, AMOUNT_FIELD, EXPONENT_FIELD, STRING_FIELD));
       }
 
     }
@@ -304,6 +307,7 @@ class ReadingLineTests {
     assertEquals(expectedLocalDateTime8, line.readLocalDateTime(R3.Segment1.DATE_FIELD, R3.Segment1.TIME_FIELD8));
 
     assertThat(line.readBigDecimal(R3.Segment1.AMOUNT_FIELD, R3.Segment1.EXPONENT_FIELD)).isEqualByComparingTo(new BigDecimal("1234567890.12"));
+    assertEquals("x", line.readTrimmedString(R3.Segment1.STRING_FIELD));
   }
 
   @Test
