@@ -112,12 +112,7 @@ public abstract sealed class FixedLengthFile
   private SegmentIndicator readSegmentIndicator(long lineStart, StringFieldDefinition segmentIndicatorFieldDefinition) {
     byte b = this.segment.getAtIndex(JAVA_BYTE, lineStart + segmentIndicatorFieldDefinition.getOffset());
     char c = (char) Byte.toUnsignedInt(b);
-    return switch (c) {
-      case SegmentIndicator.PRESENT_VALUE -> SegmentIndicator.PRESENT;
-      case SegmentIndicator.SPACES_VALUE -> SegmentIndicator.SPACES;
-      case SegmentIndicator.ABSENT_VALUE -> SegmentIndicator.ABSENT;
-      default -> throw new FileFormatException("Unexpected segment indicator: " + c);
-    };
+    return SegmentIndicator.fromChar(c);
   }
 
   private static int determineRecordLength(FixedLengthRecordDefinition recordDefinition) {

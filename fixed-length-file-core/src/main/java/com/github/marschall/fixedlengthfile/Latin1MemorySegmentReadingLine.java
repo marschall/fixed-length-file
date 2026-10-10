@@ -28,11 +28,6 @@ final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
     return this.segmentOffsets;
   }
 
-  @Override
-  public int readUnsignedInt(UnsignedFieldDefinition field) {
-    return readUnsignedInt(0, field);
-  }
-
   protected int readUnsignedInt(int baseOffset, UnsignedFieldDefinition field) {
     int offset = baseOffset + field.getOffset();
     return readUnsignedIntSafe(offset, field.getLength());
@@ -76,11 +71,6 @@ final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
     return new FileFormatException("expected digit at index: " + (this.memorySegment.address() + i) + " but got: " + c);
   }
 
-  @Override
-  public long readUnsignedLong(UnsignedFieldDefinition field) {
-    return readUnsignedLong(0, field);
-  }
-
   protected long readUnsignedLong(int baseOffset, UnsignedFieldDefinition field) {
     return readUnsignedLong(baseOffset + field.getOffset(), field.getLength());
   }
@@ -95,11 +85,6 @@ final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
       value = value * 10L + (c - '0');
     }
     return value;
-  }
-
-  @Override
-  public String readTrimmedString(StringFieldDefinition field) {
-    return readTrimmedString(0, field);
   }
   
   protected String readTrimmedString(int baseOffset, StringFieldDefinition field) {

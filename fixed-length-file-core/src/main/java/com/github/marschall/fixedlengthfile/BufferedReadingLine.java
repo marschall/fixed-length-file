@@ -3,13 +3,11 @@ package com.github.marschall.fixedlengthfile;
 import java.io.CharArrayReader;
 import java.io.IOException;
 import java.io.Reader;
-import java.util.List;
 import java.util.Objects;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
-import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
@@ -58,32 +56,6 @@ public final class BufferedReadingLine extends AbstractReadingLine implements Ch
     };
   }
 
-  private ArrayBasedSegmentOffsets readSegmentOffsets(SegmentedRecordDefinition recordDefinition) {
-    List<SegmentDefinition> segmentDefinitions = recordDefinition.getSegmentDefinitions();
-    int offset = recordDefinition.getBaseLength();
-    var segmentOffsets = new ArrayBasedSegmentOffsets(segmentDefinitions.size());
-    for (int i = 0; i < segmentDefinitions.size(); i++) {
-      var segmentDefinition = segmentDefinitions.get(i);
-      StringFieldDefinition segmentIndicatorField = segmentDefinition.getSegmentIndicatorField();
-      var segmentIndicator = readSegmentIndicator(segmentIndicatorField);
-      switch (segmentIndicator) {
-        case PRESENT -> {
-          segmentOffsets.setSegmentOffset(i, offset);
-          offset += segmentDefinition.getLength();
-        }
-        case SPACES -> {
-          segmentOffsets.setSegmentIsSpaces(i);
-          offset += segmentDefinition.getLength();
-        }
-        case ABSENT -> {
-          segmentOffsets.setSegmentNotPresent(i);
-        }
-      };
-
-    }
-    return segmentOffsets;
-  }
-
   private static int determineRecordLength(FixedLengthRecordDefinition recordDefinition) {
     return recordDefinition.getMaximumLength();
   }
@@ -96,11 +68,6 @@ public final class BufferedReadingLine extends AbstractReadingLine implements Ch
   protected SegmentOffsets getSegmentOffsets() {
     return Objects.requireNonNullElse(this.segmentOffsets, NoSegment.INSTANCE);
   }
-
-  @Override
-  public int readUnsignedInt(UnsignedFieldDefinition field) {
-    return readUnsignedInt(0, field);
-  }
   
   @Override
   protected int readUnsignedInt(int segmentStart, UnsignedFieldDefinition field) {
@@ -109,11 +76,6 @@ public final class BufferedReadingLine extends AbstractReadingLine implements Ch
     int beginIndex = segmentStart + field.getOffset();
     int endIndex = beginIndex + field.getLength();
     return Integer.parseInt(this, beginIndex, endIndex, 10);
-  }
-
-  @Override
-  public long readUnsignedLong(UnsignedFieldDefinition field) {
-    return readUnsignedLong(0, field);
   }
   
   @Override
@@ -131,11 +93,6 @@ public final class BufferedReadingLine extends AbstractReadingLine implements Ch
     if (segmentStart + offset + length > this.length) {
       throw new IndexOutOfBoundsException();
     }
-  }
-
-  @Override
-  public String readTrimmedString(StringFieldDefinition field) {
-    return readTrimmedString(0, field);
   }
   
   @Override

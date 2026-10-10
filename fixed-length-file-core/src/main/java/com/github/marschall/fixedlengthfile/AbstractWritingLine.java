@@ -7,17 +7,22 @@ import java.time.LocalTime;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 
 abstract class AbstractWritingLine implements WritingLine {
-  
+
   private SegmentOffsets segmentOffsets;
-  
+
   AbstractWritingLine() {
     this.segmentOffsets = SegmentOffsets.NoSegment.INSTANCE;
   }
-  
+
   void setSegmentsOffsets(SegmentOffsets segmentOffsets) {
     this.segmentOffsets = segmentOffsets;
+  }
+
+  private int getSegmentStart(SegmentFieldDefinition<?> field) {
+    return this.segmentOffsets.getSegmentOffset(field.getSegmentIndex());
   }
   
   // abstract methods
@@ -58,50 +63,8 @@ abstract class AbstractWritingLine implements WritingLine {
     return 19;
   }
 
-  protected abstract void doSetLength(int recordLength);
-
-  // public methods
-
-  @Override
-  public void writeUnsignedInt(UnsignedFieldDefinition field, int value) {
-    int offset = field.getOffset();
-    int length = field.getLength();
-    int digits = digits(value);
-    int padding = length - digits;
-    this.writePaddingNumber(offset, padding);
-    int remaining = value;
-    for (int i = 0; i < digits; i++) {
-      int digit = remaining % 10;
-      writeCharAt(offset + length - i - 1, (char) ('0' + digit));
-      remaining = remaining / 10;
-    }
-  }
-
-  @Override
-  public void writeNoValue(UnsignedFieldDefinition field) {
-    int offset = field.getOffset();
-    int length = field.getLength();
-    this.writePaddingNumber(offset, length);
-  }
-
-  @Override
-  public void writeUnsignedLong(UnsignedFieldDefinition field, long value) {
-    int offset = field.getOffset();
-    int length = field.getLength();
-    int digits = digits(value);
-    int padding = length - digits;
-    writePaddingNumber(offset, padding);
-    long remaining = value;
-    for (int i = 0; i < digits; i++) {
-      int digit = (int) (remaining % 10L);
-      writeCharAt(offset + length - i - 1, (char) ('0' + digit));
-      remaining = remaining / 10L;
-    }
-  }
-
-  @Override
-  public void writeString(StringFieldDefinition field, String s) {
-    int offset = field.getOffset();
+  private void writeString(int segmentStart, StringFieldDefinition field, String s) {
+    int offset = segmentStart + field.getOffset();
     int length = field.getLength();
     if (s != null) {
       for (int i = 0; i < s.length(); i++) {
@@ -117,59 +80,165 @@ abstract class AbstractWritingLine implements WritingLine {
     this.writePaddingString(offset + stringLength, padding);
   }
 
+  private void writeUnsignedInt(int segmentStart, UnsignedFieldDefinition field, int value) {
+    int offset = segmentStart + field.getOffset();
+    int length = field.getLength();
+    int digits = digits(value);
+    int padding = length - digits;
+    this.writePaddingNumber(offset, padding);
+    int remaining = value;
+    for (int i = 0; i < digits; i++) {
+      int digit = remaining % 10;
+      writeCharAt(offset + length - i - 1, (char) ('0' + digit));
+      remaining = remaining / 10;
+    }
+  }
+
+  private void writeUnsignedLong(int segmentStart, UnsignedFieldDefinition field, long value) {
+    int offset = segmentStart + field.getOffset();
+    int length = field.getLength();
+    int digits = digits(value);
+    int padding = length - digits;
+    writePaddingNumber(offset, padding);
+    long remaining = value;
+    for (int i = 0; i < digits; i++) {
+      int digit = (int) (remaining % 10L);
+      writeCharAt(offset + length - i - 1, (char) ('0' + digit));
+      remaining = remaining / 10L;
+    }
+  }
+
+  private void writeLocalDate(int segmentStart, UnsignedFieldDefinition field, LocalDate value) {
+    int yyyyMMdd = value.getYear() * 10000
+        + value.getMonthValue() * 100
+        + value.getDayOfMonth();
+    writeUnsignedInt(segmentStart, field, yyyyMMdd);
+  }
+
+  private void writeLocalTime(int segmentStart, UnsignedFieldDefinition field, LocalTime value) {
+    int hhmmss = value.getHour() * 10000
+        + value.getMinute() * 100
+        + value.getMinute();
+    if (field.getLength() == 8) {
+      int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_00;
+      writeUnsignedInt(segmentStart, field, hhmmsscc);
+    } else {
+      writeUnsignedInt(segmentStart, field, hhmmss);
+    }
+  }
+
+  private void writeLocalDateTime(int segmentStart, UnsignedFieldDefinition dateField, UnsignedFieldDefinition timeField, LocalDateTime value) {
+    writeLocalDate(dateField, value.toLocalDate());
+    writeLocalTime(timeField, value.toLocalTime());
+  }
+
+  private void writeBigDecimal(int segmentStart, UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,
+      BigDecimal value, int scale) {
+    BigDecimal fieldValue = value.movePointRight(scale);
+    if (amountField.getLength() <= 9) {
+      writeUnsignedInt(segmentStart, amountField, fieldValue.intValueExact());
+    } else {
+      writeUnsignedLong(segmentStart, amountField, fieldValue.longValueExact());
+    }
+    writeUnsignedInt(segmentStart, exponentField, scale);
+  }
+  
+
+  protected abstract void doSetLength(int recordLength);
+
+  // public methods
+
+  @Override
+  public void writeUnsignedInt(UnsignedFieldDefinition field, int value) {
+    writeUnsignedInt(0, field, value);
+  }
+
+  @Override
+  public void writeUnsignedLong(UnsignedFieldDefinition field, long value) {
+    writeUnsignedLong(0, field, value);
+  }
+
+  @Override
+  public void writeString(StringFieldDefinition field, String s) {
+    writeString(0, field, s);
+  }
+
   @Override
   public void writeSegmentIndicator(StringFieldDefinition field, SegmentIndicator indicator) {
     int offset = field.getOffset();
     char c = indicator.getValue();
     writeCharAt(offset, c);
   }
-
-  @Override
-  public void writeNoValue(StringFieldDefinition field) {
-    int offset = field.getOffset();
-    int length = field.getLength();
-    this.writePaddingString(offset, length);
-  }
   
   // high level public methods
 
   @Override
   public void writeLocalDate(UnsignedFieldDefinition field, LocalDate value) {
-    int yyyyMMdd = value.getYear() * 10000
-        + value.getMonthValue() * 100
-        + value.getDayOfMonth();
-    writeUnsignedInt(field, yyyyMMdd);
+    writeLocalDate(0, field, value);
   }
 
   @Override
   public void writeLocalTime(UnsignedFieldDefinition field, LocalTime value) {
-    int hhmmss = value.getHour() * 10000
-        + value.getMinute() * 100
-        + value.getMinute();
-    if (field.getLength() == 8) {
-      int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_00;
-      writeUnsignedInt(field, hhmmsscc);
-    } else {
-      writeUnsignedInt(field, hhmmss);
-    }
+    writeLocalTime(0, field, value);
   }
 
   @Override
   public void writeLocalDateTime(UnsignedFieldDefinition dateField, UnsignedFieldDefinition timeField, LocalDateTime value) {
-    writeLocalDate(dateField, value.toLocalDate());
-    writeLocalTime(timeField, value.toLocalTime());
+    writeLocalDateTime(0, dateField, timeField, value);
   }
 
   @Override
   public void writeBigDecimal(UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,
       BigDecimal value, int scale) {
-    BigDecimal fieldValue = value.movePointRight(scale);
-    if (amountField.getLength() <= 9) {
-      writeUnsignedInt(amountField, fieldValue.intValueExact());
+    writeBigDecimal(0, amountField, exponentField, value, scale);
+  }
+  
+   // segment methods
+
+  @Override
+  public void writeString(SegmentFieldDefinition<StringFieldDefinition> field, String s) {
+    writeString(getSegmentStart(field), field.getDelegate(), s);
+  }
+
+  @Override
+  public void writeUnsignedInt(SegmentFieldDefinition<UnsignedFieldDefinition> field, int value) {
+    writeUnsignedInt(getSegmentStart(field), field.getDelegate(), value);
+  }
+
+  @Override
+  public void writeUnsignedLong(SegmentFieldDefinition<UnsignedFieldDefinition> field, long value) {
+    writeUnsignedLong(getSegmentStart(field), field.getDelegate(), value);
+    
+  }
+
+  @Override
+  public void writeLocalDate(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalDate value) {
+    writeLocalDate(getSegmentStart(field), field.getDelegate(), value);
+  }
+
+  @Override
+  public void writeLocalTime(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalTime value) {
+    writeLocalTime(getSegmentStart(field), field.getDelegate(), value);
+  }
+
+  @Override
+  public void writeLocalDateTime(SegmentFieldDefinition<UnsignedFieldDefinition> dateField,
+      SegmentFieldDefinition<UnsignedFieldDefinition> timeField, LocalDateTime value) {
+    if (dateField.getSegmentIndex() == timeField.getSegmentIndex()) {
+      writeLocalDateTime(getSegmentStart(dateField), dateField.getDelegate(), timeField.getDelegate(), value);
     } else {
-      writeUnsignedLong(amountField, fieldValue.longValueExact());
+      writeLocalDate(getSegmentStart(dateField), dateField.getDelegate(), value.toLocalDate());
+      writeLocalTime(getSegmentStart(timeField), timeField.getDelegate(), value.toLocalTime());
     }
-    writeUnsignedInt(exponentField, scale);
+  }
+
+  @Override
+  public void writeBigDecimal(SegmentFieldDefinition<UnsignedFieldDefinition> amountField,
+      SegmentFieldDefinition<UnsignedFieldDefinition> exponentField, BigDecimal value, int scale) {
+    if (amountField.getSegmentIndex() != exponentField.getSegmentIndex()) {
+      throw new IllegalArgumentException("amount and expontent field must be in same segment");
+    }
+    writeBigDecimal(getSegmentStart(amountField), amountField.getDelegate(), exponentField.getDelegate(), value, scale);
   }
 
 }

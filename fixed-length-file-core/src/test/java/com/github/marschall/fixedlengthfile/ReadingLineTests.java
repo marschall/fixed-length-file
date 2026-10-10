@@ -1,5 +1,6 @@
 package com.github.marschall.fixedlengthfile;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -333,6 +335,79 @@ class ReadingLineTests {
         assertThat(line.readBigDecimal(R2.AMOUNT_FIELD, R2.EXPONENT_FIELD)).isEqualByComparingTo(new BigDecimal("1234567890.12"));
       });
     });
+  }
+  
+  private String mapReadingLineToString(MapReadingLine line) throws IOException {
+    try (var reader = line.asReader()) {
+      return reader.readAllAsString();
+    }
+  }
+
+  @Test
+  void mapWithoutValues() throws IOException {
+    Map<FieldDefinition, Object> values = Map.ofEntries(entry(R1.TYPE, "R"));
+    MapReadingLine line = new MapReadingLine(R1.definition(), values);
+    assertEquals(LINE1.length(), line.getLength());
+    
+    assertEquals("R                              00 ", mapReadingLineToString(line));
+  }
+
+  @Test
+  void mapWithoutSegments() throws IOException {
+    Map<FieldDefinition, Object> values = Map.ofEntries(
+        entry(R1.TYPE, "R"),
+        entry(R1.FIELD1, "Fi\u00E9ld1"),
+        entry(R1.FIELD2, "Fi\u00E9ld"),
+        entry(R1.FIELD3, " i\u00E9ld3"),
+        entry(R1.FIELD4, "  \u00E9l"),
+        entry(R1.FIELD5, ""),
+        entry(R1.FIELD6, 12),
+        entry(R1.FIELD8, " "));
+    MapReadingLine line = new MapReadingLine(R1.definition(), values);
+    assertEquals(LINE1.length(), line.getLength());
+
+    assertEquals("R", line.readTrimmedString(R1.TYPE));
+    assertEquals("Fi\u00E9ld1", line.readTrimmedString(R1.FIELD1));
+    assertEquals("Fi\u00E9ld", line.readTrimmedString(R1.FIELD2));
+    assertEquals(" i\u00E9ld3", line.readTrimmedString(R1.FIELD3));
+    assertEquals("  \u00E9l", line.readTrimmedString(R1.FIELD4));
+    assertSame("", line.readTrimmedString(R1.FIELD5));
+    assertEquals(12, line.readUnsignedInt(R1.FIELD6));
+    assertEquals(" ", line.readTrimmedString(R1.FIELD8));
+
+      assertEquals(LINE1, mapReadingLineToString(line));
+  }
+
+  @Test
+  void mapWithSegments() throws IOException {
+    Map<FieldDefinition, Object> values = Map.ofEntries(
+        entry(R3.TYPE, "R"),
+        entry(R3.SEGMENT_INDICATOR, Character.toString(SegmentIndicator.PRESENT_VALUE)),
+        entry(R3.Segment1.DATE_FIELD, 20260809),
+        entry(R3.Segment1.TIME_FIELD6, 205213),
+        entry(R3.Segment1.TIME_FIELD8, 20521456),
+        entry(R3.Segment1.AMOUNT_FIELD, 123456789012L),
+        entry(R3.Segment1.EXPONENT_FIELD, 2),
+        entry(R3.Segment1.STRING_FIELD, "x"));
+    MapReadingLine line = new MapReadingLine(R3.definition(), values);
+    assertEquals(LINE3.length(), line.getLength());
+
+    assertEquals("R", line.readTrimmedString(R3.TYPE));
+    assertSame(SegmentIndicator.PRESENT, line.readSegmentIndicator(R3.SEGMENT_INDICATOR));
+
+    assertEquals(LocalDate.of(2026, 8, 9), line.readLocalDate(R3.Segment1.DATE_FIELD));
+    assertEquals(LocalTime.of(20, 52, 13), line.readLocalTime(R3.Segment1.TIME_FIELD6));
+    assertEquals(LocalTime.of(20, 52, 14, 560_000_000), line.readLocalTime(R3.Segment1.TIME_FIELD8));
+
+    LocalDateTime expectedLocalDateTime6 = LocalDateTime.of(LocalDate.of(2026, 8, 9), LocalTime.of(20, 52, 13));
+    assertEquals(expectedLocalDateTime6, line.readLocalDateTime(R3.Segment1.DATE_FIELD, R3.Segment1.TIME_FIELD6));
+    LocalDateTime expectedLocalDateTime8 = LocalDateTime.of(LocalDate.of(2026, 8, 9), LocalTime.of(20, 52, 14, 560_000_000));
+    assertEquals(expectedLocalDateTime8, line.readLocalDateTime(R3.Segment1.DATE_FIELD, R3.Segment1.TIME_FIELD8));
+
+    assertThat(line.readBigDecimal(R3.Segment1.AMOUNT_FIELD, R3.Segment1.EXPONENT_FIELD)).isEqualByComparingTo(new BigDecimal("1234567890.12"));
+    assertEquals("x", line.readTrimmedString(R3.Segment1.STRING_FIELD));
+
+    assertEquals(LINE3, mapReadingLineToString(line));
   }
 
   @Disabled

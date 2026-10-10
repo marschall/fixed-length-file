@@ -67,16 +67,4 @@ class Latin1MemorySegmentWritingLineTests {
     assertEquals("RFi\u00E9ld1Fi\u00E9ld       1203", actual);
   }
 
-  @Test
-  void writeEmptyLine() throws IOException {
-    String actual = writeLine(line -> {
-      line.writeNoValue(R.FIELD1);
-      line.writeNoValue(R.FIELD2);
-      line.writeNoValue(R.FIELD3);
-      line.writeNoValue(R.FIELD6);
-      line.writeNoValue(R.FIELD7);
-    });
-    assertEquals("R                  0000", actual);
-  }
-
 }

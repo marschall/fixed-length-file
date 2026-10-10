@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator.Initializer.AbstractTangoInitializer.CharTangoInitializer;
+import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator.Initializer.AbstractTangoInitializer.NumTangoInitializer;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
@@ -13,8 +15,6 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator.Initializer.AbstractTangoInitializer.CharTangoInitializer;
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator.Initializer.AbstractTangoInitializer.NumTangoInitializer;
 
 public abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> {
 

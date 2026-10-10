@@ -2,7 +2,6 @@ package com.github.marschall.fixedlengthfile;
 
 public enum SegmentIndicator {
 
-  // TODO PRESENT_WITH_VALUES?
   PRESENT {
     @Override
     char getValue() {
@@ -27,5 +26,14 @@ public enum SegmentIndicator {
   static final char SPACES_VALUE = 'S';
 
   abstract char getValue();
+  
+  static SegmentIndicator fromChar(char c) {
+    return switch (c) {
+      case SegmentIndicator.PRESENT_VALUE -> SegmentIndicator.PRESENT;
+      case SegmentIndicator.SPACES_VALUE -> SegmentIndicator.SPACES;
+      case SegmentIndicator.ABSENT_VALUE -> SegmentIndicator.ABSENT;
+      default -> throw new FileFormatException("Unexpected segment indicator: " + c);
+    };
+  }
 
 }

@@ -7,6 +7,7 @@ import java.time.LocalTime;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 
 public interface WritingLine {
 
@@ -15,10 +16,6 @@ public interface WritingLine {
   void writeUnsignedLong(UnsignedFieldDefinition field, long value);
 
   void writeString(StringFieldDefinition field, String s);
-  
-  void writeNoValue(UnsignedFieldDefinition field);
-  
-  void writeNoValue(StringFieldDefinition field);
 
   void writeSegmentIndicator(StringFieldDefinition field, SegmentIndicator indicator);
   
@@ -32,6 +29,22 @@ public interface WritingLine {
 
   void writeBigDecimal(UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField, BigDecimal value, int scale);
   
-  // TODO segment based methods
+  // segment based methods
+
+  void writeUnsignedInt(SegmentFieldDefinition<UnsignedFieldDefinition> field, int value);
+
+  void writeUnsignedLong(SegmentFieldDefinition<UnsignedFieldDefinition> field, long value);
+
+  void writeString(SegmentFieldDefinition<StringFieldDefinition> field, String s);
+  
+  // high level segment methods
+
+  void writeLocalDate(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalDate value);
+
+  void writeLocalTime(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalTime value);
+
+  void writeLocalDateTime(SegmentFieldDefinition<UnsignedFieldDefinition> dateField, SegmentFieldDefinition<UnsignedFieldDefinition> timeField, LocalDateTime value);
+
+  void writeBigDecimal(SegmentFieldDefinition<UnsignedFieldDefinition> amountField, SegmentFieldDefinition<UnsignedFieldDefinition> exponentField, BigDecimal value, int scale);
 
 }

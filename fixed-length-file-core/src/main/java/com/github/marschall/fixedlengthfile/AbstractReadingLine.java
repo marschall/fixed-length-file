@@ -4,15 +4,34 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
+import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
+import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
+import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 
 abstract class AbstractReadingLine implements ReadingLine {
 
   protected AbstractReadingLine() {
     super();
+  }
+  
+  @Override
+  public int readUnsignedInt(UnsignedFieldDefinition field) {
+    return this.readUnsignedInt(0, field);
+  }
+  
+  @Override
+  public long readUnsignedLong(UnsignedFieldDefinition field) {
+    return this.readUnsignedLong(0, field);
+  }
+  
+  @Override
+  public String readTrimmedString(StringFieldDefinition field) {
+    return this.readTrimmedString(0, field);
   }
   
   // higher type methods
@@ -90,16 +109,37 @@ abstract class AbstractReadingLine implements ReadingLine {
 
   protected abstract SegmentOffsets getSegmentOffsets();
 
-  SegmentIndicator toSegmentIndicator(char c) {
-    return switch (c) {
-      case SegmentIndicator.PRESENT_VALUE -> SegmentIndicator.PRESENT;
-      case SegmentIndicator.ABSENT_VALUE -> SegmentIndicator.ABSENT;
-      case SegmentIndicator.SPACES_VALUE -> SegmentIndicator.SPACES;
-      default -> throw new FileFormatException("Unexpected segment indicator: " + c);
-    };
+  ArrayBasedSegmentOffsets readSegmentOffsets(SegmentedRecordDefinition recordDefinition) {
+    List<SegmentDefinition> segmentDefinitions = recordDefinition.getSegmentDefinitions();
+    int offset = recordDefinition.getBaseLength();
+    var segmentOffsets = new ArrayBasedSegmentOffsets(segmentDefinitions.size());
+    for (int i = 0; i < segmentDefinitions.size(); i++) {
+      var segmentDefinition = segmentDefinitions.get(i);
+      StringFieldDefinition segmentIndicatorField = segmentDefinition.getSegmentIndicatorField();
+      var segmentIndicator = readSegmentIndicator(segmentIndicatorField);
+      switch (segmentIndicator) {
+        case PRESENT -> {
+          segmentOffsets.setSegmentOffset(i, offset);
+          offset += segmentDefinition.getLength();
+        }
+        case SPACES -> {
+          segmentOffsets.setSegmentIsSpaces(i);
+          offset += segmentDefinition.getLength();
+        }
+        case ABSENT -> {
+          segmentOffsets.setSegmentNotPresent(i);
+        }
+      };
+
+    }
+    return segmentOffsets;
   }
 
-  private int getSegmentStart(SegmentFieldDefinition<?> field) {
+  SegmentIndicator toSegmentIndicator(char c) {
+    return SegmentIndicator.fromChar(c);
+  }
+
+  int getSegmentStart(SegmentFieldDefinition<?> field) {
     return this.getSegmentOffsets().getSegmentOffset(field.getSegmentIndex());
   }
 

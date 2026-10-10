@@ -1,14 +1,17 @@
 package com.github.marschall.fixedlengthfile;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 sealed interface SegmentOffsets {
 
   static final int SEGMENT_NOT_PRESENT = -1;
   static final int SEGMENT_IS_SPACES = -2;
 
-
   int getSegmentOffset(int segmentIndex);
+  
+  List<SegmentIndicator> toSegmentIndicators();
 
   // TODO boolean counts towards record length
 
@@ -25,7 +28,12 @@ sealed interface SegmentOffsets {
     public int getSegmentOffset(int segmentIndex) {
       throw new UnsupportedOperationException("not segmented record");
     }
-    
+
+    @Override
+    public List<SegmentIndicator> toSegmentIndicators() {
+      return List.of();
+    }
+
     @Override
     public String toString() {
       return "NoSegments";
@@ -54,6 +62,23 @@ sealed interface SegmentOffsets {
 
     void setSegmentIsSpaces(int segmentIndex) {
       this.segmentOffsets[segmentIndex] = SEGMENT_IS_SPACES;
+    }
+
+    @Override
+    public List<SegmentIndicator> toSegmentIndicators() {
+      List<SegmentIndicator> segmentIndicators = new ArrayList<>(this.segmentOffsets.length);
+      for (short offset : this.segmentOffsets) {
+        SegmentIndicator segmentIndicator;
+        if (offset == SEGMENT_NOT_PRESENT) {
+          segmentIndicator = SegmentIndicator.ABSENT;
+        } else if (offset == SEGMENT_IS_SPACES) {
+          segmentIndicator = SegmentIndicator.SPACES;
+        } else {
+          segmentIndicator = SegmentIndicator.PRESENT;
+        }
+        segmentIndicators.add(segmentIndicator);
+      }
+      return segmentIndicators;
     }
 
     @Override
