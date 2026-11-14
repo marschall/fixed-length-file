@@ -11,13 +11,9 @@ public final class Latin1MemorySegmentWritingLine extends AbstractWritingLine {
 
   private MemorySegment segment;
 
-  public Latin1MemorySegmentWritingLine(MemorySegment segment) {
+  public Latin1MemorySegmentWritingLine(SegmentOffsets segmentOffsets, MemorySegment segment) {
+    super(segmentOffsets);
     this.segment = segment;
-  }
-  
-  @Override
-  protected void doSetLength(int recordLength) {
-    this.segment = this.segment.asSlice(0, recordLength);
   }
 
   @Override

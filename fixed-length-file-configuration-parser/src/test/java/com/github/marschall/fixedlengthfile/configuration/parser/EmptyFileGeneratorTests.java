@@ -11,7 +11,6 @@ import java.nio.file.Paths;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import com.github.marschall.fixedlengthfile.AbstractFixedLengthFileParser;
@@ -22,6 +21,8 @@ import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile.LineLocator;
 
 class EmptyFileGeneratorTests {
+  
+  private static final int RECORD_COUNT = 100_000;
 
   private EmptyFileGenerator generator;
   private AbstractFixedLengthFileParser parser;
@@ -37,12 +38,19 @@ class EmptyFileGeneratorTests {
     this.generator = new EmptyFileGenerator(definition);
   }
 
-  @Disabled
   @Test
-  void generateFile() throws IOException {
+  void generateFileOld() throws IOException {
     Files.deleteIfExists(this.path);
     Path output = this.path;
-    this.generator.generateFile(output, 1_000);
+    this.generator.generateFile(output, RECORD_COUNT);
+  }
+
+  @Test
+  void generateFileNew() throws IOException {
+    Files.deleteIfExists(this.path);
+    Path output = this.path;
+    EmptyFileWriter writer = new EmptyFileWriter();
+    writer.generateFile(output, RECORD_COUNT, creator -> new FixedLengthFileWriter267(creator));
   }
 
   @Test 
@@ -50,7 +58,7 @@ class EmptyFileGeneratorTests {
     try (Arena arena = Arena.ofConfined()) {
       StatefulFixedLengthFile file = this.parser.parseFile(this.path, arena);
       List<LineLocator> locators = file.preparseFile("KT");
-      assertThat(locators).hasSize(1000);
+      assertThat(locators).hasSize(RECORD_COUNT);
     }
   }
 

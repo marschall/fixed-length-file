@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 import com.github.marschall.fixedlengthfile.FileDefinition;
 import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritingLine;
 import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritingLineCreator;
+import com.github.marschall.fixedlengthfile.MemorySegmentFactory;
 import com.github.marschall.fixedlengthfile.RecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
@@ -89,7 +90,7 @@ public final class EmptyFileGenerator {
   private void writeLines(int lineCount, MemorySegment segment) {
     List<RecordDefinition> recordDefinitions = this.fileDefinition.getRecordDefinitions();
 
-    var state = new State(new Latin1MemorySegmentWritingLineCreator(segment));
+    var state = new State(new Latin1MemorySegmentWritingLineCreator(new LocalMemorySegmentFactory(segment)));
     RecordDefinition header = recordDefinitions.getFirst();
     writeHeader(segment, state, this.fileDefinition, (FixedLengthRecordDefinition) header);
 
@@ -171,6 +172,25 @@ public final class EmptyFileGenerator {
     // trailer
     totalFileSize += recordDefinitions.getLast().getBaseLength() + 2;
     return totalFileSize;
+  }
+  
+  static class LocalMemorySegmentFactory implements MemorySegmentFactory {
+
+    private final MemorySegment segment;
+    private long nextOffset;
+
+    public LocalMemorySegmentFactory(MemorySegment segment) {
+      this.segment = Objects.requireNonNull(segment, "segment");
+      this.nextOffset = 0L;
+    }
+
+    @Override
+    public MemorySegment newMemorySegment(int size) throws IOException {
+      MemorySegment segment = this.segment.asSlice(this.nextOffset, size);
+      this.nextOffset += size;
+      this.nextOffset += 2; // CR LF
+      return segment;
+    }
   }
 
 }

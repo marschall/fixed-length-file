@@ -4,9 +4,7 @@ public final class CharArrayWritingLineCreator extends AbstractWritingLineCreato
 
   @Override
   protected CharArrayWritingLine instantiate(SegmentOffsets segmentOffsets, int recordLength) {
-    var writingLine = new CharArrayWritingLine(recordLength);
-    writingLine.setSegmentsOffsets(segmentOffsets);
-    return writingLine;
+    return new CharArrayWritingLine(segmentOffsets, recordLength);
   }
 
 }

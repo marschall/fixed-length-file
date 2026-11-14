@@ -55,6 +55,7 @@ class InterfaceDefinition300Tests {
     assertEquals(336, segmentDefinitions.get(2).getLength(), "Segment length D52");
     assertEquals(377, segmentDefinitions.get(3).getLength(), "Segment length D54");
     assertEquals(1126, d1.getBaseLength(), "Base record length");
+    assertEquals(2473, d1.getMaximumLength(), "Maximum record length");
     
     assertEquals(1807, d1.getBaseLength()
         // YYNN

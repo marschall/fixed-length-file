@@ -17,7 +17,7 @@ abstract class AbstractWritingLine implements WritingLine {
     this.segmentOffsets = SegmentOffsets.NoSegment.INSTANCE;
   }
 
-  void setSegmentsOffsets(SegmentOffsets segmentOffsets) {
+  AbstractWritingLine(SegmentOffsets segmentOffsets) {
     this.segmentOffsets = segmentOffsets;
   }
 
@@ -142,9 +142,6 @@ abstract class AbstractWritingLine implements WritingLine {
     }
     writeUnsignedInt(segmentStart, exponentField, scale);
   }
-  
-
-  protected abstract void doSetLength(int recordLength);
 
   // public methods
 

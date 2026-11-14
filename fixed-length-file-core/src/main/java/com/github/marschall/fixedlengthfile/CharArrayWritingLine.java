@@ -13,14 +13,10 @@ public final class CharArrayWritingLine extends AbstractWritingLine {
   private final char[] buffer;
   private int length;
 
-  public CharArrayWritingLine(int length) {
+  public CharArrayWritingLine(SegmentOffsets segmentOffsets, int length) {
+    super(segmentOffsets);
     this.buffer = new char[length + 2]; // for CR LF
-    this.length = -1;
-  }
-  
-  @Override
-  protected void doSetLength(int recordLength) {
-    this.length = recordLength;
+    this.length = length;
   }
 
   void exportTo(Writer writer) throws IOException {

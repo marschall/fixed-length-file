@@ -58,7 +58,6 @@ public abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> 
     // for caching maximum length would be better but segment allocator can not yet handle it
     int recordLength = recordDefinition.computeRecordLength(segmentOffsets);
     W line = instantiate(segmentOffsets, recordLength);
-    line.doSetLength(recordLength);
 
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
@@ -79,7 +78,6 @@ public abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> 
     
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
-    line.doSetLength(recordDefinition.getMaximumLength());
     line.writeString(recordDefinitionField, recordDefinition.getType());
 
     Initializer initializer = buildRecordInitializer(recordDefinition);

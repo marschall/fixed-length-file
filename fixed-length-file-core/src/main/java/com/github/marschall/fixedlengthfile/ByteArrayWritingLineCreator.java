@@ -4,9 +4,7 @@ public final class ByteArrayWritingLineCreator extends AbstractWritingLineCreato
 
   @Override
   protected ByteArrayWritingLine instantiate(SegmentOffsets segmentOffsets, int recordLength) {
-    var writingLine = new ByteArrayWritingLine(recordLength);
-    writingLine.setSegmentsOffsets(segmentOffsets);
-    return writingLine;
+    return new ByteArrayWritingLine(segmentOffsets, recordLength);
   }
 
 }

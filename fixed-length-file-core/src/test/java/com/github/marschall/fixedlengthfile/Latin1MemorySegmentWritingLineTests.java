@@ -44,9 +44,10 @@ class Latin1MemorySegmentWritingLineTests {
   private static String writeLine(Consumer<WritingLine> lineConsumer) {
     FixedLengthRecordDefinition recordDefinition = (FixedLengthRecordDefinition) R.definition();
 
-    byte[] target = new byte[recordDefinition.getMaximumLength()];
+    byte[] target = new byte[recordDefinition.getMaximumLength() + 2];
     MemorySegment segment = MemorySegment.ofArray(target);
-    var lineCreator = new Latin1MemorySegmentWritingLineCreator(segment);
+    MemorySegmentFactory segmentFactory = size -> segment.asSlice(0L, size);
+    var lineCreator = new Latin1MemorySegmentWritingLineCreator(segmentFactory);
     var line = lineCreator.writingLineFor(recordDefinition);
 
     lineConsumer.accept(line);
@@ -64,7 +65,7 @@ class Latin1MemorySegmentWritingLineTests {
       line.writeUnsignedInt(R.FIELD7, 3);
     });
 
-    assertEquals("RFi\u00E9ld1Fi\u00E9ld       1203", actual);
+    assertEquals("RFi\u00E9ld1Fi\u00E9ld       1203\r\n", actual);
   }
 
 }

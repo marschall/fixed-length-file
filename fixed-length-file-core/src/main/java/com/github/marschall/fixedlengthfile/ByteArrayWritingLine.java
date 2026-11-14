@@ -13,14 +13,10 @@ public final class ByteArrayWritingLine extends AbstractWritingLine {
   private final byte[] buffer;
   private int length;
 
-  public ByteArrayWritingLine(int length) {
+  public ByteArrayWritingLine(SegmentOffsets segmentOffsets, int length) {
+    super(segmentOffsets);
     this.buffer = new byte[length + 2]; // for CR LF
-    this.length = -1;
-  }
-
-  @Override
-  protected void doSetLength(int recordLength) {
-    this.length = recordLength;
+    this.length = length;
   }
 
   void exportTo(OutputStream outputStream) throws IOException {
