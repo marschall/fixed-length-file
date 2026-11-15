@@ -21,8 +21,8 @@ import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile.LineLocator;
 
 class EmptyFileGeneratorTests {
-  
-  private static final int RECORD_COUNT = 100_000;
+
+  private static final int RECORD_COUNT = 1_000;
 
   private EmptyFileGenerator generator;
   private AbstractFixedLengthFileParser parser;

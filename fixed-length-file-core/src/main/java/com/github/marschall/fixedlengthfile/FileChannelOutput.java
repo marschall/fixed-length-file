@@ -36,7 +36,7 @@ public final class FileChannelOutput implements AutoCloseable {
   
   public MemorySegment getMemorySegment(int size) throws IOException {
     if (this.usedBuffers == this.segments.length) {
-      this.flush();
+      this.flushNoForce();
     }
     if (size <= 0L) {
       throw new IllegalArgumentException("size must be positive");
@@ -53,7 +53,7 @@ public final class FileChannelOutput implements AutoCloseable {
     return segment;
   }
 
-  public void flush() throws IOException {
+  private void flushNoForce() throws IOException {
     long toWrite = getByteCountToWrite();
     if (toWrite == 0L) {
       return;
@@ -63,6 +63,10 @@ public final class FileChannelOutput implements AutoCloseable {
       written += this.cannel.write(this.buffers, 0, this.usedBuffers);
     }
     this.usedBuffers = 0;
+  }
+
+  public void flush() throws IOException {
+    this.flushNoForce();
     this.cannel.force(false);
   }
 

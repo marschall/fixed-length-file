@@ -186,10 +186,10 @@ public final class EmptyFileGenerator {
 
     @Override
     public MemorySegment newMemorySegment(int size) throws IOException {
-      MemorySegment segment = this.segment.asSlice(this.nextOffset, size);
+      MemorySegment nextSegment = this.segment.asSlice(this.nextOffset, size);
       this.nextOffset += size;
-      this.nextOffset += 2; // CR LF
-      return segment;
+//      this.nextOffset += 2; // CR LF
+      return nextSegment;
     }
   }
 

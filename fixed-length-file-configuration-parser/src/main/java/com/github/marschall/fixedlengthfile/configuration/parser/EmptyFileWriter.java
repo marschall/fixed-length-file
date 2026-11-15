@@ -22,7 +22,7 @@ public final class EmptyFileWriter {
       Function<AbstractWritingLineCreator<?>, AbstractFixedLengthFileWriter<Object>> instantiator) throws IOException {
     try (var arena = Arena.ofConfined();
          var fileChannel = FileChannel.open(output, CREATE, WRITE, TRUNCATE_EXISTING);
-         var fileChannelOutput = new FileChannelOutput(10, 4096, fileChannel, arena)) {
+         var fileChannelOutput = new FileChannelOutput(16, 4096, fileChannel, arena)) {
 
       var writingLineCreator = new Latin1MemorySegmentWritingLineCreator(fileChannelOutput::getMemorySegment);
 
