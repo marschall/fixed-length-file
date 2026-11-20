@@ -3,11 +3,11 @@ package com.github.marschall.fixedlengthfile.configuration.parser;
 import java.util.Collections;
 import java.util.List;
 
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentIndicator;
 import com.github.marschall.fixedlengthfile.WritingLine;
+import com.github.marschall.fixedlengthfile.WritingLineCreator;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267.HD;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267.KT;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267.TR;
@@ -19,7 +19,7 @@ public class FixedLengthFileWriter267 extends AbstractFixedLengthFileWriter<Obje
   private final SegmentedRecordDefinition ktDefinition;
   private final List<SegmentIndicator> noSegments;
 
-  public FixedLengthFileWriter267(AbstractWritingLineCreator<?> writingLineCreator) {
+  public FixedLengthFileWriter267(WritingLineCreator<?> writingLineCreator) {
     super(writingLineCreator);
     this.headerDefinition = (FixedLengthRecordDefinition) InterfaceDefinition267.HD.definition();
     this.ktDefinition = (SegmentedRecordDefinition) InterfaceDefinition267.KT.definition();

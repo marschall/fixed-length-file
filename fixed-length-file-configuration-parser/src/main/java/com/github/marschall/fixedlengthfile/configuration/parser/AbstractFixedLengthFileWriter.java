@@ -3,20 +3,20 @@ package com.github.marschall.fixedlengthfile.configuration.parser;
 import java.util.List;
 import java.util.Objects;
 
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentIndicator;
 import com.github.marschall.fixedlengthfile.WritingLine;
+import com.github.marschall.fixedlengthfile.WritingLineCreator;
 
 public abstract class AbstractFixedLengthFileWriter<T> {
 
-  private final AbstractWritingLineCreator<?> writingLineCreator;
+  private final WritingLineCreator<?> writingLineCreator;
   private int recordSequenceNumber;
 
-  public AbstractFixedLengthFileWriter(AbstractWritingLineCreator<?> writingLineCreator) {
+  public AbstractFixedLengthFileWriter(WritingLineCreator<?> writingLineCreator) {
     this.writingLineCreator = Objects.requireNonNull(writingLineCreator, "writingLineCreator");
   }
 

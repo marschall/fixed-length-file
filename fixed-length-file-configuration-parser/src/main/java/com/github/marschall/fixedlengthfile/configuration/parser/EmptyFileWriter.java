@@ -12,14 +12,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator;
 import com.github.marschall.fixedlengthfile.FileChannelOutput;
 import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritingLineCreator;
+import com.github.marschall.fixedlengthfile.WritingLineCreator;
 
 public final class EmptyFileWriter {
 
   public void generateFile(Path output, int lineCount,
-      Function<AbstractWritingLineCreator<?>, AbstractFixedLengthFileWriter<Object>> instantiator) throws IOException {
+      Function<WritingLineCreator<?>, AbstractFixedLengthFileWriter<Object>> instantiator) throws IOException {
     try (var arena = Arena.ofConfined();
          var fileChannel = FileChannel.open(output, CREATE, WRITE, TRUNCATE_EXISTING);
          var fileChannelOutput = new FileChannelOutput(16, 4096, fileChannel, arena)) {

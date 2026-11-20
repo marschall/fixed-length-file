@@ -16,7 +16,7 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefi
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
 
-public abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> {
+abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> implements WritingLineCreator<W> {
 
   private SegmentedRecordDefinition lastRecordDefinition;
   private List<SegmentIndicator> lastSegmentIndicators;
@@ -30,6 +30,7 @@ public abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> 
     this.lastSegmentedRecordInitializer = null;
   }
 
+  @Override
   public W writingLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
     SegmentOffsets segmentOffsets;
     SegmentedRecordInitializer recordInitializer;
@@ -73,6 +74,7 @@ public abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> 
     return line;
   }
 
+  @Override
   public W writingLineFor(FixedLengthRecordDefinition recordDefinition) {
     W line = instantiate(NoSegment.INSTANCE, recordDefinition.getMaximumLength());
     

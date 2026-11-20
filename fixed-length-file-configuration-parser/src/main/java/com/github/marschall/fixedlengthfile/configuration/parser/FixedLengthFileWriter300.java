@@ -3,11 +3,11 @@ package com.github.marschall.fixedlengthfile.configuration.parser;
 import java.util.Collections;
 import java.util.List;
 
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentIndicator;
 import com.github.marschall.fixedlengthfile.WritingLine;
+import com.github.marschall.fixedlengthfile.WritingLineCreator;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition300.D1;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition300.D3;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition300.HD;
@@ -21,7 +21,7 @@ public class FixedLengthFileWriter300 extends AbstractFixedLengthFileWriter<Obje
   private final FixedLengthRecordDefinition d3Definition;
   private final List<SegmentIndicator> noSegments;
 
-  public FixedLengthFileWriter300(AbstractWritingLineCreator<?> writingLineCreator) {
+  public FixedLengthFileWriter300(WritingLineCreator<?> writingLineCreator) {
     super(writingLineCreator);
     this.headerDefinition = (FixedLengthRecordDefinition) HD.definition();
     this.d1Definition = (SegmentedRecordDefinition) D1.definition();
