@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator.Initializer.AbstractTangoInitializer.CharTangoInitializer;
-import com.github.marschall.fixedlengthfile.AbstractWritingLineCreator.Initializer.AbstractTangoInitializer.NumTangoInitializer;
+import com.github.marschall.fixedlengthfile.AbstractWritableLineCreator.Initializer.AbstractTangoInitializer.CharTangoInitializer;
+import com.github.marschall.fixedlengthfile.AbstractWritableLineCreator.Initializer.AbstractTangoInitializer.NumTangoInitializer;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
@@ -16,14 +16,14 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefi
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
 
-abstract class AbstractWritingLineCreator implements WritingLineCreator {
+abstract class AbstractWritableLineCreator implements WritableLineCreator {
 
   private SegmentedRecordDefinition lastRecordDefinition;
   private List<SegmentIndicator> lastSegmentIndicators;
   private SegmentOffsets lastSegmentOffsets;
   private SegmentedRecordInitializer lastSegmentedRecordInitializer;
 
-  AbstractWritingLineCreator() {
+  AbstractWritableLineCreator() {
     this.lastRecordDefinition = null;
     this.lastSegmentIndicators = null;
     this.lastSegmentOffsets = null;
@@ -31,7 +31,7 @@ abstract class AbstractWritingLineCreator implements WritingLineCreator {
   }
 
   @Override
-  public WritingLine writingLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
+  public WritableLine writableLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
     SegmentOffsets segmentOffsets;
     SegmentedRecordInitializer recordInitializer;
     List<SegmentDefinition> segmentDefinitions = recordDefinition.getSegmentDefinitions();
@@ -58,7 +58,7 @@ abstract class AbstractWritingLineCreator implements WritingLineCreator {
     }
     // for caching maximum length would be better but segment allocator can not yet handle it
     int recordLength = recordDefinition.computeRecordLength(segmentOffsets);
-    WritingLine line = instantiate(segmentOffsets, recordLength);
+    WritableLine line = instantiate(segmentOffsets, recordLength);
 
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
@@ -75,8 +75,8 @@ abstract class AbstractWritingLineCreator implements WritingLineCreator {
   }
 
   @Override
-  public WritingLine writingLineFor(FixedLengthRecordDefinition recordDefinition) {
-    WritingLine line = instantiate(NoSegment.INSTANCE, recordDefinition.getMaximumLength());
+  public WritableLine writableLineFor(FixedLengthRecordDefinition recordDefinition) {
+    WritableLine line = instantiate(NoSegment.INSTANCE, recordDefinition.getMaximumLength());
     
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
@@ -87,7 +87,7 @@ abstract class AbstractWritingLineCreator implements WritingLineCreator {
     return line;
   }
 
-  protected abstract WritingLine instantiate(SegmentOffsets segmentOffsets, int recordLength);
+  protected abstract WritableLine instantiate(SegmentOffsets segmentOffsets, int recordLength);
 
   private SegmentOffsets createSegmentOffsets(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
     List<SegmentDefinition> segmentDefinitions = recordDefinition.getSegmentDefinitions();

@@ -21,7 +21,7 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 
-class ByteArrayWritingLineTests {
+class ByteArrayWritableLineTests {
   // TODO deduplicate
 
   static final class R {
@@ -96,17 +96,17 @@ class ByteArrayWritingLineTests {
 
   }
 
-  private ByteArrayWritingLineCreator lineCreator;
+  private ByteArrayWritableLineCreator lineCreator;
 
   @BeforeEach
   void setUp() {
-    this.lineCreator = new ByteArrayWritingLineCreator();
+    this.lineCreator = new ByteArrayWritableLineCreator();
   }
 
-  private String writeLine(RecordDefinition recordDefinition, Consumer<WritingLine> lineConsumer) throws IOException {
+  private String writeLine(RecordDefinition recordDefinition, Consumer<WritableLine> lineConsumer) throws IOException {
     FixedLengthRecordDefinition definition = (FixedLengthRecordDefinition) recordDefinition;
     int maximumLength = definition.getMaximumLength();
-    ByteArrayWritingLine line = (ByteArrayWritingLine) this.lineCreator.writingLineFor(definition);
+    ByteArrayWritableLine line = (ByteArrayWritableLine) this.lineCreator.writableLineFor(definition);
 
     lineConsumer.accept(line);
 

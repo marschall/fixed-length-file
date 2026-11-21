@@ -6,19 +6,19 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.Objects;
 
-public final class Latin1MemorySegmentWritingLineCreator extends AbstractWritingLineCreator {
+public final class Latin1MemorySegmentWritableLineCreator extends AbstractWritableLineCreator {
 
   private static final byte CR = 13;
   private static final byte LF = 10;
   
   private final MemorySegmentFactory segmentFactory;
 
-  public Latin1MemorySegmentWritingLineCreator(MemorySegmentFactory segmentFactory) {
+  public Latin1MemorySegmentWritableLineCreator(MemorySegmentFactory segmentFactory) {
     this.segmentFactory = Objects.requireNonNull(segmentFactory, "segmentFactory");
   }
 
   @Override
-  protected Latin1MemorySegmentWritingLine instantiate(SegmentOffsets segmentOffsets, int recordLength) {
+  protected Latin1MemorySegmentWritableLine instantiate(SegmentOffsets segmentOffsets, int recordLength) {
     MemorySegment withCrLf;
     try {
       withCrLf = this.segmentFactory.newMemorySegment(recordLength + 2);
@@ -29,7 +29,7 @@ public final class Latin1MemorySegmentWritingLineCreator extends AbstractWriting
     withCrLf.set(ValueLayout.JAVA_BYTE, recordLength + 1, LF);
     
     MemorySegment lineSegment = withCrLf.asSlice(0L, recordLength);
-    return new Latin1MemorySegmentWritingLine(segmentOffsets, lineSegment);
+    return new Latin1MemorySegmentWritableLine(segmentOffsets, lineSegment);
   }
 
 }

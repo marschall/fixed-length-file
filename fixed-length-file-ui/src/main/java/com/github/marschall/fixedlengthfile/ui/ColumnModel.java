@@ -3,7 +3,7 @@ package com.github.marschall.fixedlengthfile.ui;
 import java.io.Serializable;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition;
-import com.github.marschall.fixedlengthfile.ReadingLine;
+import com.github.marschall.fixedlengthfile.ReadableLine;
 
 final class ColumnModel implements Serializable {
 
@@ -26,7 +26,7 @@ final class ColumnModel implements Serializable {
     return this.fieldDefinition.getName();
   }
 
-  Object readValueFrom(ReadingLine line) {
+  Object readValueFrom(ReadableLine line) {
     return this.valueAccessor.readValueFrom(line);
   }
 
@@ -37,7 +37,7 @@ final class ColumnModel implements Serializable {
   @FunctionalInterface
   interface ValueAccessor extends Serializable {
 
-    Object readValueFrom(ReadingLine line);
+    Object readValueFrom(ReadableLine line);
 
   }
 

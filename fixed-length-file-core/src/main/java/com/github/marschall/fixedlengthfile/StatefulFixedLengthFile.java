@@ -34,7 +34,7 @@ public final class StatefulFixedLengthFile extends FixedLengthFile implements Cl
     return locatorListBuilder.build();
   }
 
-  public ReadingLine readLine(LineLocator locator) {
+  public ReadableLine readLine(LineLocator locator) {
     LineInformation lineInformation = locator.lineInformation;
     long lineStart = locator.lineStart;
     return asLine(lineStart, lineInformation);
@@ -57,19 +57,19 @@ public final class StatefulFixedLengthFile extends FixedLengthFile implements Cl
 
   }
 
-  public ReadingLine nextLineOrNull() {
+  public ReadableLine nextLineOrNull() {
     if (this.segment.byteSize() == 0) {
       return null;
     }
     if (this.position >= this.segment.byteSize()) {
       return null;
     }
-    ReadingLine line = this.readLine(this.position);
+    ReadableLine line = this.readLine(this.position);
     this.position = this.advanceBeyondNewline(this.position + line.getLength());
     return line;
   }
 
-  private ReadingLine readLine(long lineStart) {
+  private ReadableLine readLine(long lineStart) {
     LineInformation lineInformation = this.preParseLine(lineStart);
     return asLine(lineStart, lineInformation);
   }

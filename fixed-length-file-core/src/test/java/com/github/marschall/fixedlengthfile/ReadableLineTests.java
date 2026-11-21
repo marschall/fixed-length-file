@@ -32,7 +32,7 @@ import com.github.marschall.fixedlengthfile.FileDefinition.Version;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 
-class ReadingLineTests {
+class ReadableLineTests {
 
   private static final FileDefinition FILE_DEFINITION1 = new FileDefinition(Version.of(1, 0), List.of(R1.definition()));
   private static final FileDefinition FILE_DEFINITION2 = new FileDefinition(Version.of(1, 0), List.of(R2.definition()));
@@ -261,9 +261,9 @@ class ReadingLineTests {
   }
 
   @Test
-  void bufferedReadingLine1() throws IOException {
+  void bufferedReadableLine1() throws IOException {
     var fileDefinition = FILE_DEFINITION1;
-    var line = new BufferedReadingLine(fileDefinition);
+    var line = new BufferedReadableLine(fileDefinition);
     line.initializeFrom(new StringReader(LINE1));
 
     assertEquals("Fi\u00E9ld1", line.readTrimmedString(R1.FIELD1));
@@ -276,9 +276,9 @@ class ReadingLineTests {
   }
 
   @Test
-  void bufferedReadingLine2() throws IOException {
+  void bufferedReadableLine2() throws IOException {
     var fileDefinition = FILE_DEFINITION1;
-    var line = new BufferedReadingLine(fileDefinition);
+    var line = new BufferedReadableLine(fileDefinition);
     line.initializeFrom(new StringReader(LINE2));
 
     assertEquals("Fi\u00E9ld2", line.readTrimmedString(R1.FIELD1));
@@ -293,7 +293,7 @@ class ReadingLineTests {
   @Test
   void readHighLevelTypesFromSegments() throws IOException {
     var fileDefinition = new FileDefinition(Version.of(1, 0), List.of(R3.definition()));
-    var line = new BufferedReadingLine(fileDefinition);
+    var line = new BufferedReadableLine(fileDefinition);
     line.initializeFrom(new StringReader(LINE3));
 
     assertEquals("R", line.readTrimmedString(R3.TYPE));
@@ -337,7 +337,7 @@ class ReadingLineTests {
     });
   }
   
-  private String mapReadingLineToString(MapReadingLine line) throws IOException {
+  private String mapReadableLineToString(MapReadableLine line) throws IOException {
     try (var reader = line.asReader()) {
       return reader.readAllAsString();
     }
@@ -346,10 +346,10 @@ class ReadingLineTests {
   @Test
   void mapWithoutValues() throws IOException {
     Map<FieldDefinition, Object> values = Map.ofEntries(entry(R1.TYPE, "R"));
-    MapReadingLine line = new MapReadingLine(R1.definition(), values);
+    MapReadableLine line = new MapReadableLine(R1.definition(), values);
     assertEquals(LINE1.length(), line.getLength());
     
-    assertEquals("R                              00 ", mapReadingLineToString(line));
+    assertEquals("R                              00 ", mapReadableLineToString(line));
   }
 
   @Test
@@ -363,7 +363,7 @@ class ReadingLineTests {
         entry(R1.FIELD5, ""),
         entry(R1.FIELD6, 12),
         entry(R1.FIELD8, " "));
-    MapReadingLine line = new MapReadingLine(R1.definition(), values);
+    MapReadableLine line = new MapReadableLine(R1.definition(), values);
     assertEquals(LINE1.length(), line.getLength());
 
     assertEquals("R", line.readTrimmedString(R1.TYPE));
@@ -375,7 +375,7 @@ class ReadingLineTests {
     assertEquals(12, line.readUnsignedInt(R1.FIELD6));
     assertEquals(" ", line.readTrimmedString(R1.FIELD8));
 
-      assertEquals(LINE1, mapReadingLineToString(line));
+      assertEquals(LINE1, mapReadableLineToString(line));
   }
 
   @Test
@@ -389,7 +389,7 @@ class ReadingLineTests {
         entry(R3.Segment1.AMOUNT_FIELD, 123456789012L),
         entry(R3.Segment1.EXPONENT_FIELD, 2),
         entry(R3.Segment1.STRING_FIELD, "x"));
-    MapReadingLine line = new MapReadingLine(R3.definition(), values);
+    MapReadableLine line = new MapReadableLine(R3.definition(), values);
     assertEquals(LINE3.length(), line.getLength());
 
     assertEquals("R", line.readTrimmedString(R3.TYPE));
@@ -407,7 +407,7 @@ class ReadingLineTests {
     assertThat(line.readBigDecimal(R3.Segment1.AMOUNT_FIELD, R3.Segment1.EXPONENT_FIELD)).isEqualByComparingTo(new BigDecimal("1234567890.12"));
     assertEquals("x", line.readTrimmedString(R3.Segment1.STRING_FIELD));
 
-    assertEquals(LINE3, mapReadingLineToString(line));
+    assertEquals(LINE3, mapReadableLineToString(line));
   }
 
   @Disabled

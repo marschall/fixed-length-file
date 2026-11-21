@@ -9,7 +9,7 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 
-public interface WritingLine {
+public interface WritableLine {
 
   void writeUnsignedInt(UnsignedFieldDefinition field, int value);
 

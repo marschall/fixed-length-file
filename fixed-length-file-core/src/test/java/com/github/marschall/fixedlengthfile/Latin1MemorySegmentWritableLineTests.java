@@ -15,7 +15,7 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 
-class Latin1MemorySegmentWritingLineTests {
+class Latin1MemorySegmentWritableLineTests {
 
   static final class R {
 
@@ -41,14 +41,14 @@ class Latin1MemorySegmentWritingLineTests {
 
   }
 
-  private static String writeLine(Consumer<WritingLine> lineConsumer) {
+  private static String writeLine(Consumer<WritableLine> lineConsumer) {
     FixedLengthRecordDefinition recordDefinition = (FixedLengthRecordDefinition) R.definition();
 
     byte[] target = new byte[recordDefinition.getMaximumLength() + 2];
     MemorySegment segment = MemorySegment.ofArray(target);
     MemorySegmentFactory segmentFactory = size -> segment.asSlice(0L, size);
-    var lineCreator = new Latin1MemorySegmentWritingLineCreator(segmentFactory);
-    var line = lineCreator.writingLineFor(recordDefinition);
+    var lineCreator = new Latin1MemorySegmentWritableLineCreator(segmentFactory);
+    var line = lineCreator.writableLineFor(recordDefinition);
 
     lineConsumer.accept(line);
 

@@ -15,8 +15,8 @@ import org.springframework.batch.infrastructure.item.file.ResourceAwareItemWrite
 import org.springframework.core.io.WritableResource;
 
 import com.github.marschall.fixedlengthfile.FileChannelOutput;
-import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritingLineCreator;
-import com.github.marschall.fixedlengthfile.WritingLineCreator;
+import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritableLineCreator;
+import com.github.marschall.fixedlengthfile.WritableLineCreator;
 import com.github.marschall.fixedlengthfile.configuration.parser.FixedLengthFileWriter;
 
 public class FixedLengthItemWriter<T> implements ResourceAwareItemWriterItemStream<T> {
@@ -25,7 +25,7 @@ public class FixedLengthItemWriter<T> implements ResourceAwareItemWriterItemStre
   private Arena arena;
   private final FixedLengthFileWriter<T> fileWriter;
   private FileChannelOutput output;
-  private WritingLineCreator lineCreator;
+  private WritableLineCreator lineCreator;
 
   public FixedLengthItemWriter(FixedLengthFileWriter<T> fileWriter) {
     this.fileWriter = fileWriter;
@@ -40,7 +40,7 @@ public class FixedLengthItemWriter<T> implements ResourceAwareItemWriterItemStre
   public void open(ExecutionContext executionContext) throws ItemStreamException {
     this.arena = Arena.ofConfined();
     this.output = this.createOutput();
-    this.lineCreator = new Latin1MemorySegmentWritingLineCreator(this.output::getMemorySegment);
+    this.lineCreator = new Latin1MemorySegmentWritableLineCreator(this.output::getMemorySegment);
     this.fileWriter.open(this.lineCreator);
   }
 

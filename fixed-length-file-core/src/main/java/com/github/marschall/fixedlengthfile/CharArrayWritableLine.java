@@ -5,7 +5,7 @@ import java.io.Writer;
 import java.util.Arrays;
 import java.util.Objects;
 
-public final class CharArrayWritingLine extends AbstractWritingLine {
+public final class CharArrayWritableLine extends AbstractWritableLine {
   
   private static final char CR = '\r';
   private static final char LF = '\n';
@@ -13,7 +13,7 @@ public final class CharArrayWritingLine extends AbstractWritingLine {
   private final char[] buffer;
   private int length;
 
-  public CharArrayWritingLine(SegmentOffsets segmentOffsets, int length) {
+  public CharArrayWritableLine(SegmentOffsets segmentOffsets, int length) {
     super(segmentOffsets);
     this.buffer = new char[length + 2]; // for CR LF
     this.length = length;

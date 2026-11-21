@@ -18,14 +18,14 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 import com.github.marschall.fixedlengthfile.FileDefinition;
-import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritingLineCreator;
+import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritableLineCreator;
 import com.github.marschall.fixedlengthfile.MemorySegmentFactory;
 import com.github.marschall.fixedlengthfile.RecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentIndicator;
-import com.github.marschall.fixedlengthfile.WritingLine;
+import com.github.marschall.fixedlengthfile.WritableLine;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267.HD;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267.KT;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267.TR;
@@ -59,9 +59,9 @@ public final class EmptyFileGenerator {
 
     private int currentRecordSequenceNumber;
     private int lineStart;
-    private final Latin1MemorySegmentWritingLineCreator lineCreator;
+    private final Latin1MemorySegmentWritableLineCreator lineCreator;
 
-    State(Latin1MemorySegmentWritingLineCreator lineCreator) {
+    State(Latin1MemorySegmentWritableLineCreator lineCreator) {
       this.lineCreator = lineCreator;
       this.currentRecordSequenceNumber = 0;
       this.lineStart = 0;
@@ -80,7 +80,7 @@ public final class EmptyFileGenerator {
       this.currentRecordSequenceNumber += 1;
     }
 
-    Latin1MemorySegmentWritingLineCreator getLineCreator() {
+    Latin1MemorySegmentWritableLineCreator getLineCreator() {
       return this.lineCreator;
     }
 
@@ -89,7 +89,7 @@ public final class EmptyFileGenerator {
   private void writeLines(int lineCount, MemorySegment segment) {
     List<RecordDefinition> recordDefinitions = this.fileDefinition.getRecordDefinitions();
 
-    var state = new State(new Latin1MemorySegmentWritingLineCreator(new LocalMemorySegmentFactory(segment)));
+    var state = new State(new Latin1MemorySegmentWritableLineCreator(new LocalMemorySegmentFactory(segment)));
     RecordDefinition header = recordDefinitions.getFirst();
     writeHeader(segment, state, this.fileDefinition, (FixedLengthRecordDefinition) header);
 
@@ -141,18 +141,18 @@ public final class EmptyFileGenerator {
     segment.set(ValueLayout.JAVA_BYTE, position + 1, LF);
   }
 
-  private int writeEmptySegmentedLine(MemorySegment fileSegment, State state, SegmentedRecordDefinition segmentedRecordDefinition, List<SegmentIndicator> segmentIndicators, Consumer<WritingLine> lineConsumer) {
+  private int writeEmptySegmentedLine(MemorySegment fileSegment, State state, SegmentedRecordDefinition segmentedRecordDefinition, List<SegmentIndicator> segmentIndicators, Consumer<WritableLine> lineConsumer) {
     int recordLength = segmentedRecordDefinition.getBaseLength();
-    WritingLine line = state.getLineCreator().writingLineFor(segmentedRecordDefinition, segmentIndicators);
+    WritableLine line = state.getLineCreator().writableLineFor(segmentedRecordDefinition, segmentIndicators);
 
     lineConsumer.accept(line);
     return recordLength;
   }
 
-  private int writeEmptyFixedLine(MemorySegment fileSegment, State state, FixedLengthRecordDefinition fixedRecordDefinition, Consumer<WritingLine> lineConsumer) {
+  private int writeEmptyFixedLine(MemorySegment fileSegment, State state, FixedLengthRecordDefinition fixedRecordDefinition, Consumer<WritableLine> lineConsumer) {
     int recordLength = fixedRecordDefinition.getBaseLength();
 
-    WritingLine line = state.getLineCreator().writingLineFor(fixedRecordDefinition);
+    WritableLine line = state.getLineCreator().writableLineFor(fixedRecordDefinition);
     lineConsumer.accept(line);
 
     return recordLength;

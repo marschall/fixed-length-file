@@ -16,7 +16,7 @@ public final class StatelessFixedLengthFile extends FixedLengthFile {
     int recordNumber = 0;
     while (position < this.segment.byteSize()) {
       LineInformation lineInformation = this.preParseLine(position);
-      ReadingLine line = asLine(position, lineInformation);
+      ReadableLine line = asLine(position, lineInformation);
       RecordDefinition recordDefinition = lineInformation.recordDefinition();
       consumer.accept(recordDefinition.getType(), recordNumber, line);
       recordNumber += 1;
@@ -24,11 +24,11 @@ public final class StatelessFixedLengthFile extends FixedLengthFile {
     }
   }
 
-  protected ReadingLine readLine(long lineStart) {
+  protected ReadableLine readLine(long lineStart) {
     LineInformation lineInformation = this.preParseLine(lineStart);
     int recordLength = lineInformation.recordLength();
     MemorySegment lineSegment = this.segment.asSlice(lineStart, recordLength);
-    return new Latin1MemorySegmentReadingLine(lineSegment, lineInformation.segmentOffsets());
+    return new Latin1MemorySegmentReadableLine(lineSegment, lineInformation.segmentOffsets());
   }
 
 }

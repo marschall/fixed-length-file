@@ -10,7 +10,7 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 
-public interface ReadingLine {
+public interface ReadableLine {
 
   int readUnsignedInt(UnsignedFieldDefinition field);
 

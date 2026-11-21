@@ -76,7 +76,7 @@ class BcnrTests {
     int bcnr = Integer.parseInt(field);
     
     if (bcnr >= 100_000) {
-      int digits = AbstractWritingLine.digits(bcnr);
+      int digits = AbstractWritableLine.digits(bcnr);
       int trailingZeros = countTrailingZeroes(bcnr);
       // ddddd0000000000000000
       if (trailingZeros >= (digits - 5)) {

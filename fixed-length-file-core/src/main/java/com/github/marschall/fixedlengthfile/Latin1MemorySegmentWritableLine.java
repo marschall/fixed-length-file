@@ -7,11 +7,11 @@ import java.lang.foreign.MemorySegment;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 
-public final class Latin1MemorySegmentWritingLine extends AbstractWritingLine {
+public final class Latin1MemorySegmentWritableLine extends AbstractWritableLine {
 
   private MemorySegment segment;
 
-  public Latin1MemorySegmentWritingLine(SegmentOffsets segmentOffsets, MemorySegment segment) {
+  public Latin1MemorySegmentWritableLine(SegmentOffsets segmentOffsets, MemorySegment segment) {
     super(segmentOffsets);
     this.segment = segment;
   }

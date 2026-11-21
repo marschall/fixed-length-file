@@ -2,14 +2,14 @@ package com.github.marschall.fixedlengthfile.configuration.parser;
 
 import java.util.List;
 
-import com.github.marschall.fixedlengthfile.WritingLineCreator;
+import com.github.marschall.fixedlengthfile.WritableLineCreator;
 
 public interface FixedLengthFileWriter<T> {
 
-  void open(WritingLineCreator creator);
+  void open(WritableLineCreator creator);
 
-  void writeItems(WritingLineCreator creator, List<? extends T> items);
+  void writeItems(WritableLineCreator creator, List<? extends T> items);
 
-  void close(WritingLineCreator creator);
+  void close(WritableLineCreator creator);
 
 }

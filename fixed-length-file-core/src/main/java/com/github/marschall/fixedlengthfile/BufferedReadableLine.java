@@ -12,7 +12,7 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefi
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
 
-public final class BufferedReadingLine extends AbstractReadingLine implements CharSequence {
+public final class BufferedReadableLine extends AbstractReadableLine implements CharSequence {
   // ojdbc does not implement transferTo
   // implement CharSequence for integer and long parsing
 
@@ -23,7 +23,7 @@ public final class BufferedReadingLine extends AbstractReadingLine implements Ch
   private int length;
   private ArrayBasedSegmentOffsets segmentOffsets;
 
-  public BufferedReadingLine(FileDefinition fileDefinition) {
+  public BufferedReadableLine(FileDefinition fileDefinition) {
     this.fileDefinition = fileDefinition;
     this.maximumPrefixLength = this.fileDefinition.getMaximumPrefixLength();
     this.buffer = new char[fileDefinition.getMaximumLength()];

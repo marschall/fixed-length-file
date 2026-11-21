@@ -9,15 +9,15 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 
-abstract class AbstractWritingLine implements WritingLine, InitializableLine {
+abstract class AbstractWritableLine implements WritableLine, InitializableLine {
 
   private SegmentOffsets segmentOffsets;
 
-  AbstractWritingLine() {
+  AbstractWritableLine() {
     this.segmentOffsets = SegmentOffsets.NoSegment.INSTANCE;
   }
 
-  AbstractWritingLine(SegmentOffsets segmentOffsets) {
+  AbstractWritableLine(SegmentOffsets segmentOffsets) {
     this.segmentOffsets = segmentOffsets;
   }
 

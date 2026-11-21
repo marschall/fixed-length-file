@@ -10,36 +10,36 @@ import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 
-import com.github.marschall.fixedlengthfile.ByteArrayWritingLineCreator;
-import com.github.marschall.fixedlengthfile.CharArrayWritingLineCreator;
+import com.github.marschall.fixedlengthfile.ByteArrayWritableLineCreator;
+import com.github.marschall.fixedlengthfile.CharArrayWritableLineCreator;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
-import com.github.marschall.fixedlengthfile.WritingLine;
+import com.github.marschall.fixedlengthfile.WritableLine;
 import com.github.marschall.fixedlengthfile.configuration.parser.InterfaceDefinition267;
 
 @BenchmarkMode(Mode.Throughput)
 @OutputTimeUnit(TimeUnit.MICROSECONDS)
 @State(Scope.Benchmark)
-public class WritingLineBenchmarks {
+public class WritableLineBenchmarks {
 
-  private CharArrayWritingLineCreator charArrayWritingLineCreator;
-  private ByteArrayWritingLineCreator byteArrayWritingLineCreator;
+  private CharArrayWritableLineCreator charArrayWritableLineCreator;
+  private ByteArrayWritableLineCreator byteArrayWritableLineCreator;
   private FixedLengthRecordDefinition recordDefinition;
 
   @Setup
   public void setUp() {
     this.recordDefinition = (FixedLengthRecordDefinition) InterfaceDefinition267.HD.definition();
-    this.charArrayWritingLineCreator = new CharArrayWritingLineCreator();
-    this.byteArrayWritingLineCreator = new ByteArrayWritingLineCreator();
+    this.charArrayWritableLineCreator = new CharArrayWritableLineCreator();
+    this.byteArrayWritableLineCreator = new ByteArrayWritableLineCreator();
   }
   
   @Benchmark
-  public WritingLine charArrayWritingLine() {
-    return this.charArrayWritingLineCreator.writingLineFor(this.recordDefinition);
+  public WritableLine charArrayWritableLine() {
+    return this.charArrayWritableLineCreator.writableLineFor(this.recordDefinition);
   }
   
   @Benchmark
-  public WritingLine byteArrayWritingLine() {
-    return this.byteArrayWritingLineCreator.writingLineFor(this.recordDefinition);
+  public WritableLine byteArrayWritableLine() {
+    return this.byteArrayWritableLineCreator.writableLineFor(this.recordDefinition);
   }
 
 }

@@ -50,10 +50,10 @@ public abstract sealed class FixedLengthFile
 
   }
 
-  protected ReadingLine asLine(long lineStart, LineInformation lineInformation) {
+  protected ReadableLine asLine(long lineStart, LineInformation lineInformation) {
     int recordLength = lineInformation.recordLength();
     MemorySegment lineSegment = this.segment.asSlice(lineStart, recordLength);
-    return new Latin1MemorySegmentReadingLine(lineSegment, lineInformation.segmentOffsets());
+    return new Latin1MemorySegmentReadableLine(lineSegment, lineInformation.segmentOffsets());
   }
 
   protected long advanceBeyondNewline(long position) {

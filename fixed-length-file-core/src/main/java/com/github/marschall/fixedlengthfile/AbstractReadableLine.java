@@ -13,9 +13,9 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 
-abstract class AbstractReadingLine implements ReadingLine {
+abstract class AbstractReadableLine implements ReadableLine {
 
-  protected AbstractReadingLine() {
+  protected AbstractReadableLine() {
     super();
   }
   

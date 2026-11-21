@@ -5,7 +5,7 @@ import java.io.OutputStream;
 import java.util.Arrays;
 import java.util.Objects;
 
-public final class ByteArrayWritingLine extends AbstractWritingLine {
+public final class ByteArrayWritableLine extends AbstractWritableLine {
 
   private final byte CR = 13;
   private final byte LF = 10;
@@ -13,7 +13,7 @@ public final class ByteArrayWritingLine extends AbstractWritingLine {
   private final byte[] buffer;
   private int length;
 
-  public ByteArrayWritingLine(SegmentOffsets segmentOffsets, int length) {
+  public ByteArrayWritableLine(SegmentOffsets segmentOffsets, int length) {
     super(segmentOffsets);
     this.buffer = new byte[length + 2]; // for CR LF
     this.length = length;

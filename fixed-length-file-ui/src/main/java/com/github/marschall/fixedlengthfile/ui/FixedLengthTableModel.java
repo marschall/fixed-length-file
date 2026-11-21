@@ -6,7 +6,7 @@ import java.util.Map;
 
 import javax.swing.table.AbstractTableModel;
 
-import com.github.marschall.fixedlengthfile.ReadingLine;
+import com.github.marschall.fixedlengthfile.ReadableLine;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile.LineLocator;
 
@@ -74,7 +74,7 @@ final class FixedLengthTableModel extends AbstractTableModel {
   @Override
   public Object getValueAt(int rowIndex, int columnIndex) {
     LineLocator locator = this.lines.get(rowIndex);
-    ReadingLine line = this.file.readLine(locator);
+    ReadableLine line = this.file.readLine(locator);
     ColumnModel model = this.columnModelList.get(columnIndex);
     // TODO should probably be cached
     return model.readValueFrom(line);

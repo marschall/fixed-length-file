@@ -18,14 +18,14 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDe
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
 
-public final class MapReadingLine extends AbstractReadingLine {
+public final class MapReadableLine extends AbstractReadableLine {
 
   private final Map<FieldDefinition, Object> values;
   private final Map<FieldDefinition, Object> delegateValues;
   private final RecordDefinition recordDefinition;
   private SegmentOffsets segmentOffsets;
 
-  public MapReadingLine(RecordDefinition recordDefinition, Map<FieldDefinition, Object> values) {
+  public MapReadableLine(RecordDefinition recordDefinition, Map<FieldDefinition, Object> values) {
     this.recordDefinition = Objects.requireNonNull(recordDefinition, "recordDefinition");
     this.values = Objects.requireNonNull(values, "values");
     this.delegateValues = buildDelegateValues(this.values);
@@ -117,38 +117,38 @@ public final class MapReadingLine extends AbstractReadingLine {
   @Override
   public Reader asReader() {
     int length = this.getLength();
-    var charArrayWritingLine = newCharArrayWritingLine(length);
+    var charArrayWritableLine = newCharArrayWritableLine(length);
     for (Entry<FieldDefinition, Object> entry : this.values.entrySet()) {
       switch (entry.getKey()) {
         case UnsignedFieldDefinition unsignedDefinition -> {
           switch (entry.getValue()) {
-             case Integer i -> charArrayWritingLine.writeUnsignedInt(unsignedDefinition, i);
-             case Long l -> charArrayWritingLine.writeUnsignedLong(unsignedDefinition, l);
+             case Integer i -> charArrayWritableLine.writeUnsignedInt(unsignedDefinition, i);
+             case Long l -> charArrayWritableLine.writeUnsignedLong(unsignedDefinition, l);
              default -> throw new IllegalArgumentException("unsupported type");
           };
           
         }
         case SignedFieldDefinition _ -> throw new UnsupportedOperationException("singed not yet implemented");
-        case StringFieldDefinition stringDefinition -> charArrayWritingLine.writeString(stringDefinition, (String) entry.getValue());
+        case StringFieldDefinition stringDefinition -> charArrayWritableLine.writeString(stringDefinition, (String) entry.getValue());
         case SegmentFieldDefinition<?> segmentDefinition -> {
           switch (segmentDefinition.getDelegate()) {
             case UnsignedFieldDefinition _ -> {
               switch (entry.getValue()) {
-                 case Integer i -> charArrayWritingLine.writeUnsignedInt((SegmentFieldDefinition<UnsignedFieldDefinition>) segmentDefinition, i);
-                 case Long l -> charArrayWritingLine.writeUnsignedLong((SegmentFieldDefinition<UnsignedFieldDefinition>) segmentDefinition, l);
+                 case Integer i -> charArrayWritableLine.writeUnsignedInt((SegmentFieldDefinition<UnsignedFieldDefinition>) segmentDefinition, i);
+                 case Long l -> charArrayWritableLine.writeUnsignedLong((SegmentFieldDefinition<UnsignedFieldDefinition>) segmentDefinition, l);
                  default -> throw new IllegalArgumentException("unsupported segment type");
               };
               
             }
             case SignedFieldDefinition _ -> throw new UnsupportedOperationException("singed not yet implemented");
-            case StringFieldDefinition _ -> charArrayWritingLine.writeString((SegmentFieldDefinition<StringFieldDefinition>) segmentDefinition, (String) entry.getValue());
+            case StringFieldDefinition _ -> charArrayWritableLine.writeString((SegmentFieldDefinition<StringFieldDefinition>) segmentDefinition, (String) entry.getValue());
           };
         }
       };
     }
     StringWriter writer = new StringWriter(length + 2);
     try {
-      charArrayWritingLine.exportTo(writer);
+      charArrayWritableLine.exportTo(writer);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
@@ -156,12 +156,12 @@ public final class MapReadingLine extends AbstractReadingLine {
     return new StringReader(lineWithCrLf.substring(0, length));
   }
 
-  private CharArrayWritingLine newCharArrayWritingLine(int length) {
+  private CharArrayWritableLine newCharArrayWritableLine(int length) {
     // ensure line initialization
-    var writingLineCreator = new CharArrayWritingLineCreator();
-    return (CharArrayWritingLine) switch(this.recordDefinition) {
-      case FixedLengthRecordDefinition fixed -> writingLineCreator.writingLineFor(fixed);
-      case SegmentedRecordDefinition regmented -> writingLineCreator.writingLineFor(regmented, getSegmentOffsets().toSegmentIndicators());
+    var writableLineCreator = new CharArrayWritableLineCreator();
+    return (CharArrayWritableLine) switch(this.recordDefinition) {
+      case FixedLengthRecordDefinition fixed -> writableLineCreator.writableLineFor(fixed);
+      case SegmentedRecordDefinition regmented -> writableLineCreator.writableLineFor(regmented, getSegmentOffsets().toSegmentIndicators());
     };
   }
 

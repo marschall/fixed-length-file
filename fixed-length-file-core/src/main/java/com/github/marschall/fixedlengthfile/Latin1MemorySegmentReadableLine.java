@@ -12,13 +12,13 @@ import java.util.Objects;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 
-final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
+final class Latin1MemorySegmentReadableLine extends AbstractReadableLine {
 
   private final MemorySegment memorySegment;
 
   private final SegmentOffsets segmentOffsets;
 
-  Latin1MemorySegmentReadingLine(MemorySegment segment, SegmentOffsets segmentOffsets) {
+  Latin1MemorySegmentReadableLine(MemorySegment segment, SegmentOffsets segmentOffsets) {
     this.memorySegment = segment;
     this.segmentOffsets = Objects.requireNonNull(segmentOffsets, "segmentOffsets");
   }
@@ -185,14 +185,14 @@ final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
     }
 
     private boolean atEnd() {
-      return this.position >= Latin1MemorySegmentReadingLine.this.size();
+      return this.position >= Latin1MemorySegmentReadableLine.this.size();
     }
 
     @Override
     public String readAllAsString() throws IOException {
       this.closedCheck();
-      String line = Latin1MemorySegmentReadingLine.this.readAllAsString(this.position);
-      this.position = Latin1MemorySegmentReadingLine.this.size();
+      String line = Latin1MemorySegmentReadableLine.this.readAllAsString(this.position);
+      this.position = Latin1MemorySegmentReadableLine.this.size();
       return line;
     }
 
@@ -212,7 +212,7 @@ final class Latin1MemorySegmentReadingLine extends AbstractReadingLine {
       if (this.atEnd()) {
         return -1;
       }
-      int read = Latin1MemorySegmentReadingLine.this.transferFromTo(this.position, cbuf, off, len);
+      int read = Latin1MemorySegmentReadableLine.this.transferFromTo(this.position, cbuf, off, len);
       this.position += read;
       return read;
     }

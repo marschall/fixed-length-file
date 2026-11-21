@@ -5,9 +5,9 @@ import java.sql.SQLException;
 
 import org.springframework.batch.infrastructure.item.database.ItemPreparedStatementSetter;
 
-import com.github.marschall.fixedlengthfile.ReadingLine;
+import com.github.marschall.fixedlengthfile.ReadableLine;
 
-public class FixedLengthPreparedStatementSetter implements ItemPreparedStatementSetter<ReadingLine> {
+public class FixedLengthPreparedStatementSetter implements ItemPreparedStatementSetter<ReadableLine> {
   
   // to be used with JdbcBatchItemWriter
   // use index based queries to avoid allocating SqlParameterSource
@@ -15,7 +15,7 @@ public class FixedLengthPreparedStatementSetter implements ItemPreparedStatement
   // avoid allocating the content on the heap
 
   @Override
-  public void setValues(ReadingLine line, PreparedStatement ps) throws SQLException {
+  public void setValues(ReadableLine line, PreparedStatement ps) throws SQLException {
     int i = 1;
     // CLOB -> jCharacterStream
     ps.setCharacterStream(i++, line.asReader(), line.getLength());

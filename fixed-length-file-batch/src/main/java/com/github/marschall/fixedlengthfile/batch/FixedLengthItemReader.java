@@ -14,11 +14,11 @@ import org.springframework.util.Assert;
 
 import com.github.marschall.fixedlengthfile.AbstractFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.FileDefinitionRepository;
-import com.github.marschall.fixedlengthfile.ReadingLine;
+import com.github.marschall.fixedlengthfile.ReadableLine;
 import com.github.marschall.fixedlengthfile.RepositoryFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile;
 
-public class FixedLengthItemReader extends ItemStreamSupport implements ResourceAwareItemReaderItemStream<ReadingLine> {
+public class FixedLengthItemReader extends ItemStreamSupport implements ResourceAwareItemReaderItemStream<ReadableLine> {
 
   private static final String READ_COUNT = "read.count";
   private static final String READ_POSITION = "read.position";
@@ -37,8 +37,8 @@ public class FixedLengthItemReader extends ItemStreamSupport implements Resource
   }
 
   @Override
-  public @Nullable ReadingLine read() throws Exception {
-    ReadingLine line = this.file.nextLineOrNull();
+  public @Nullable ReadableLine read() throws Exception {
+    ReadableLine line = this.file.nextLineOrNull();
     if (line != null) {
       this.currentItemCount++;
     }

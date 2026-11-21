@@ -12,7 +12,7 @@ import java.util.Collections;
 import java.util.List;
 
 import com.github.marschall.fixedlengthfile.FileChannelOutput;
-import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritingLineCreator;
+import com.github.marschall.fixedlengthfile.Latin1MemorySegmentWritableLineCreator;
 
 public final class EmptyFileWriter {
 
@@ -22,14 +22,14 @@ public final class EmptyFileWriter {
          var fileChannel = FileChannel.open(output, CREATE, WRITE, TRUNCATE_EXISTING);
          var fileChannelOutput = new FileChannelOutput(16, 4096, fileChannel, arena)) {
 
-      var writingLineCreator = new Latin1MemorySegmentWritingLineCreator(fileChannelOutput::getMemorySegment);
+      var writableLineCreator = new Latin1MemorySegmentWritableLineCreator(fileChannelOutput::getMemorySegment);
 
-      writer.open(writingLineCreator);
+      writer.open(writableLineCreator);
 
       List<Object> items = Collections.nCopies(lineCount, new Object());
-      writer.writeItems(writingLineCreator, items);
+      writer.writeItems(writableLineCreator, items);
 
-      writer.close(writingLineCreator);
+      writer.close(writableLineCreator);
 
     }
   }
