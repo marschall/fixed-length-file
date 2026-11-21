@@ -1,6 +1,6 @@
 package com.github.marschall.fixedlengthfile;
 
-public final class CharArrayWritingLineCreator extends AbstractWritingLineCreator<CharArrayWritingLine> {
+public final class CharArrayWritingLineCreator extends AbstractWritingLineCreator {
 
   @Override
   protected CharArrayWritingLine instantiate(SegmentOffsets segmentOffsets, int recordLength) {

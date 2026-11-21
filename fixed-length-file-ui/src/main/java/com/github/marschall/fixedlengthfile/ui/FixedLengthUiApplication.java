@@ -38,10 +38,10 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 import com.github.marschall.fixedlengthfile.FileDefinition;
 import com.github.marschall.fixedlengthfile.FileDefinitionRepository;
-import com.github.marschall.fixedlengthfile.RepositoryFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.RecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
+import com.github.marschall.fixedlengthfile.RepositoryFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.SegmentIndicator;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile.LineLocator;

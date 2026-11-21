@@ -19,8 +19,7 @@ public class FixedLengthFileWriter267 extends AbstractFixedLengthFileWriter<Obje
   private final SegmentedRecordDefinition ktDefinition;
   private final List<SegmentIndicator> noSegments;
 
-  public FixedLengthFileWriter267(WritingLineCreator<?> writingLineCreator) {
-    super(writingLineCreator);
+  public FixedLengthFileWriter267() {
     this.headerDefinition = (FixedLengthRecordDefinition) InterfaceDefinition267.HD.definition();
     this.ktDefinition = (SegmentedRecordDefinition) InterfaceDefinition267.KT.definition();
     this.trailerDefinition = (FixedLengthRecordDefinition) InterfaceDefinition267.TR.definition();
@@ -28,17 +27,17 @@ public class FixedLengthFileWriter267 extends AbstractFixedLengthFileWriter<Obje
   }
 
   @Override
-  WritingLine createHeader() {
-    return this.createLine(this.headerDefinition, HD.H01, "HD", HD.H02);
+  WritingLine createHeader(WritingLineCreator creator) {
+    return this.createLine(creator, this.headerDefinition, HD.H01, "HD", HD.H02);
   }
 
   @Override
-  WritingLine createTrailer() {
-    return this.createLine(this.trailerDefinition, TR.T01, "TR", TR.T02);
+  WritingLine createTrailer(WritingLineCreator creator) {
+    return this.createLine(creator, this.trailerDefinition, TR.T01, "TR", TR.T02);
   }
   
-  private WritingLine createKt(List<SegmentIndicator> segmentIndicators) {
-    return this.createLine(this.ktDefinition, segmentIndicators, KT.KT01, "KT", KT.KT02);
+  private WritingLine createKt(WritingLineCreator creator, List<SegmentIndicator> segmentIndicators) {
+    return this.createLine(creator, this.ktDefinition, segmentIndicators, KT.KT01, "KT", KT.KT02);
   }
 
   @Override
@@ -52,8 +51,8 @@ public class FixedLengthFileWriter267 extends AbstractFixedLengthFileWriter<Obje
   }
 
   @Override
-  WritingLine createRecord(Object item) {
-    return this.createKt(this.noSegments);
+  WritingLine createRecord(WritingLineCreator creator, Object item) {
+    return this.createKt(creator, this.noSegments);
   }
 
   @Override

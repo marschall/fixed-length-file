@@ -30,13 +30,13 @@ public final class ByteArrayWritingLine extends AbstractWritingLine {
   }
 
   @Override
-  void writePaddingNumber(int offset, int padding) {
+  public void writePaddingNumber(int offset, int padding) {
     Objects.checkIndex(offset + padding - 1, this.length);
     Arrays.fill(this.buffer, offset, offset + padding, (byte) '0');
   }
 
   @Override
-  void writePaddingString(int offset, int padding) {
+  public void writePaddingString(int offset, int padding) {
     Objects.checkIndex(offset + padding - 1, this.length);
     Arrays.fill(this.buffer, offset, offset + padding, (byte) ' ');
   }

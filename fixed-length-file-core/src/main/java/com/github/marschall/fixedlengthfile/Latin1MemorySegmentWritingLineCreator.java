@@ -6,8 +6,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.Objects;
 
-public final class Latin1MemorySegmentWritingLineCreator
-    extends AbstractWritingLineCreator<Latin1MemorySegmentWritingLine> {
+public final class Latin1MemorySegmentWritingLineCreator extends AbstractWritingLineCreator {
 
   private static final byte CR = 13;
   private static final byte LF = 10;

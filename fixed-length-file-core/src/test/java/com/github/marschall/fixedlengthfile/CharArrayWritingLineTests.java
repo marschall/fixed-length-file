@@ -104,7 +104,7 @@ class CharArrayWritingLineTests {
   private String writeLine(RecordDefinition recordDefinition, Consumer<WritingLine> lineConsumer) throws IOException {
     FixedLengthRecordDefinition definition = (FixedLengthRecordDefinition) recordDefinition;
     int maximumLength = definition.getMaximumLength();
-    var line = this.lineCreator.writingLineFor(definition);
+    CharArrayWritingLine line = (CharArrayWritingLine) this.lineCreator.writingLineFor(definition);
 
     lineConsumer.accept(line);
 

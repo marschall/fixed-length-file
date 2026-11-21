@@ -21,8 +21,7 @@ public class FixedLengthFileWriter300 extends AbstractFixedLengthFileWriter<Obje
   private final FixedLengthRecordDefinition d3Definition;
   private final List<SegmentIndicator> noSegments;
 
-  public FixedLengthFileWriter300(WritingLineCreator<?> writingLineCreator) {
-    super(writingLineCreator);
+  public FixedLengthFileWriter300() {
     this.headerDefinition = (FixedLengthRecordDefinition) HD.definition();
     this.d1Definition = (SegmentedRecordDefinition) D1.definition();
     this.d3Definition = (FixedLengthRecordDefinition) D3.definition();
@@ -31,17 +30,17 @@ public class FixedLengthFileWriter300 extends AbstractFixedLengthFileWriter<Obje
   }
 
   @Override
-  WritingLine createHeader() {
-    return this.createLine(this.headerDefinition, HD.H01, "HD", HD.H06);
+  WritingLine createHeader(WritingLineCreator creator) {
+    return this.createLine(creator, this.headerDefinition, HD.H01, "HD", HD.H06);
   }
 
   @Override
-  WritingLine createTrailer() {
-    return this.createLine(this.trailerDefinition, TR.T01, "TR", TR.T06);
+  WritingLine createTrailer(WritingLineCreator creator) {
+    return this.createLine(creator, this.trailerDefinition, TR.T01, "TR", TR.T06);
   }
   
-  private WritingLine createD1(List<SegmentIndicator> segmentIndicators) {
-    return this.createLine(this.d1Definition, segmentIndicators, D1.D01, "D1", D1.D06);
+  private WritingLine createD1(WritingLineCreator creator, List<SegmentIndicator> segmentIndicators) {
+    return this.createLine(creator, this.d1Definition, segmentIndicators, D1.D01, "D1", D1.D06);
   }
 
   @Override
@@ -57,8 +56,8 @@ public class FixedLengthFileWriter300 extends AbstractFixedLengthFileWriter<Obje
   }
 
   @Override
-  WritingLine createRecord(Object item) {
-    return this.createD1(this.noSegments);
+  WritingLine createRecord(WritingLineCreator creator, Object item) {
+    return this.createD1(creator, this.noSegments);
   }
 
   @Override

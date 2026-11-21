@@ -159,7 +159,7 @@ public final class MapReadingLine extends AbstractReadingLine {
   private CharArrayWritingLine newCharArrayWritingLine(int length) {
     // ensure line initialization
     var writingLineCreator = new CharArrayWritingLineCreator();
-    return switch(this.recordDefinition) {
+    return (CharArrayWritingLine) switch(this.recordDefinition) {
       case FixedLengthRecordDefinition fixed -> writingLineCreator.writingLineFor(fixed);
       case SegmentedRecordDefinition regmented -> writingLineCreator.writingLineFor(regmented, getSegmentOffsets().toSegmentIndicators());
     };

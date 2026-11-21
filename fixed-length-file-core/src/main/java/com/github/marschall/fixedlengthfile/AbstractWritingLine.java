@@ -9,7 +9,7 @@ import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinitio
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 
-abstract class AbstractWritingLine implements WritingLine {
+abstract class AbstractWritingLine implements WritingLine, InitializableLine {
 
   private SegmentOffsets segmentOffsets;
 
@@ -27,11 +27,7 @@ abstract class AbstractWritingLine implements WritingLine {
   
   // abstract methods
 
-  abstract void writePaddingNumber(int offset, int padding);
-
   abstract void writeCharAt(int index, char c);
-
-  abstract void writePaddingString(int offset, int padding);
 
   // utility methods
 

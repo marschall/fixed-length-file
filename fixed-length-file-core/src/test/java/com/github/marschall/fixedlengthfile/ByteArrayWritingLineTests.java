@@ -97,7 +97,7 @@ class ByteArrayWritingLineTests {
   }
 
   private ByteArrayWritingLineCreator lineCreator;
-  
+
   @BeforeEach
   void setUp() {
     this.lineCreator = new ByteArrayWritingLineCreator();
@@ -106,7 +106,7 @@ class ByteArrayWritingLineTests {
   private String writeLine(RecordDefinition recordDefinition, Consumer<WritingLine> lineConsumer) throws IOException {
     FixedLengthRecordDefinition definition = (FixedLengthRecordDefinition) recordDefinition;
     int maximumLength = definition.getMaximumLength();
-    var line = this.lineCreator.writingLineFor(definition);
+    ByteArrayWritingLine line = (ByteArrayWritingLine) this.lineCreator.writingLineFor(definition);
 
     lineConsumer.accept(line);
 

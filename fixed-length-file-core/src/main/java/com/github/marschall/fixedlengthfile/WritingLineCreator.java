@@ -5,10 +5,10 @@ import java.util.List;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 
-public interface WritingLineCreator<W extends AbstractWritingLine> {
+public interface WritingLineCreator {
 
-  W writingLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators);
+  WritingLine writingLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators);
 
-  W writingLineFor(FixedLengthRecordDefinition recordDefinition);
+  WritingLine writingLineFor(FixedLengthRecordDefinition recordDefinition);
 
 }

@@ -16,7 +16,7 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefi
 import com.github.marschall.fixedlengthfile.SegmentOffsets.ArrayBasedSegmentOffsets;
 import com.github.marschall.fixedlengthfile.SegmentOffsets.NoSegment;
 
-abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> implements WritingLineCreator<W> {
+abstract class AbstractWritingLineCreator implements WritingLineCreator {
 
   private SegmentedRecordDefinition lastRecordDefinition;
   private List<SegmentIndicator> lastSegmentIndicators;
@@ -31,7 +31,7 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
   }
 
   @Override
-  public W writingLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
+  public WritingLine writingLineFor(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
     SegmentOffsets segmentOffsets;
     SegmentedRecordInitializer recordInitializer;
     List<SegmentDefinition> segmentDefinitions = recordDefinition.getSegmentDefinitions();
@@ -58,12 +58,12 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
     }
     // for caching maximum length would be better but segment allocator can not yet handle it
     int recordLength = recordDefinition.computeRecordLength(segmentOffsets);
-    W line = instantiate(segmentOffsets, recordLength);
+    WritingLine line = instantiate(segmentOffsets, recordLength);
 
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
     line.writeString(recordDefinitionField, recordDefinition.getType());
-    recordInitializer.initialize(line, recordDefinitionField.getLength(), segmentIndicators);
+    recordInitializer.initialize((InitializableLine) line, recordDefinitionField.getLength(), segmentIndicators);
 
     // write the segment indicators afterwards, the we initialized with the default values
     for (int i = 0; i < segmentDefinitions.size(); i++) {
@@ -75,19 +75,19 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
   }
 
   @Override
-  public W writingLineFor(FixedLengthRecordDefinition recordDefinition) {
-    W line = instantiate(NoSegment.INSTANCE, recordDefinition.getMaximumLength());
+  public WritingLine writingLineFor(FixedLengthRecordDefinition recordDefinition) {
+    WritingLine line = instantiate(NoSegment.INSTANCE, recordDefinition.getMaximumLength());
     
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
     line.writeString(recordDefinitionField, recordDefinition.getType());
 
     Initializer initializer = buildRecordInitializer(recordDefinition);
-    initializer.initialize(line, recordDefinitionField.getLength());
+    initializer.initialize((InitializableLine) line, recordDefinitionField.getLength());
     return line;
   }
 
-  protected abstract W instantiate(SegmentOffsets segmentOffsets, int recordLength);
+  protected abstract WritingLine instantiate(SegmentOffsets segmentOffsets, int recordLength);
 
   private SegmentOffsets createSegmentOffsets(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators) {
     List<SegmentDefinition> segmentDefinitions = recordDefinition.getSegmentDefinitions();
@@ -185,7 +185,7 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
       this.segmentInitializers = Objects.requireNonNull(segmentInitializers, "segmentInitializers");
     }
 
-    int initialize(AbstractWritingLine line, int initialOffset, List<SegmentIndicator> segmentIndicators) {
+    int initialize(InitializableLine line, int initialOffset, List<SegmentIndicator> segmentIndicators) {
       if (segmentIndicators.size() != this.segmentInitializers.size()) {
         throw new IllegalArgumentException("mismatched segment indicator size");
       }
@@ -209,7 +209,7 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
       this.delegate = Objects.requireNonNull(delegate, "delegate");
     }
 
-    int initialize(AbstractWritingLine line, int offset, SegmentIndicator segmentIndicator) {
+    int initialize(InitializableLine line, int offset, SegmentIndicator segmentIndicator) {
       if (segmentIndicator == SegmentIndicator.ABSENT) {
         return 0;
       }
@@ -220,7 +220,7 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
 
   sealed interface Initializer {
 
-    int initialize(AbstractWritingLine line, int offset);
+    int initialize(InitializableLine line, int offset);
 
     /**
      * Exploits the fact that we have only interleaving NUM and CHAR types.
@@ -234,7 +234,7 @@ abstract class AbstractWritingLineCreator<W extends AbstractWritingLine> impleme
       }
 
       @Override
-      public int initialize(AbstractWritingLine line, int initialOffset) {
+      public int initialize(InitializableLine line, int initialOffset) {
         int offset = initialOffset;
         FieldType fieldType = this.getInitialType();
         for (short length : fieldLengths) {

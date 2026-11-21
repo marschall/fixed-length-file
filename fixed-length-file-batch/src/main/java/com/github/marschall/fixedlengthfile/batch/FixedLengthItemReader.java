@@ -14,8 +14,8 @@ import org.springframework.util.Assert;
 
 import com.github.marschall.fixedlengthfile.AbstractFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.FileDefinitionRepository;
-import com.github.marschall.fixedlengthfile.RepositoryFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.ReadingLine;
+import com.github.marschall.fixedlengthfile.RepositoryFixedLengthFileParser;
 import com.github.marschall.fixedlengthfile.StatefulFixedLengthFile;
 
 public class FixedLengthItemReader extends ItemStreamSupport implements ResourceAwareItemReaderItemStream<ReadingLine> {

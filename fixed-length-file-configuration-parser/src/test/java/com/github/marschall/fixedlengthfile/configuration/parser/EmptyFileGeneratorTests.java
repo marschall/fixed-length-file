@@ -50,7 +50,7 @@ class EmptyFileGeneratorTests {
     Files.deleteIfExists(this.path);
     Path output = this.path;
     EmptyFileWriter writer = new EmptyFileWriter();
-    writer.generateFile(output, RECORD_COUNT, creator -> new FixedLengthFileWriter267(creator));
+    writer.generateFile(output, RECORD_COUNT, new FixedLengthFileWriter267());
   }
 
   @Test 

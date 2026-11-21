@@ -1,7 +1,6 @@
 package com.github.marschall.fixedlengthfile.configuration.parser;
 
 import java.util.List;
-import java.util.Objects;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
@@ -11,57 +10,61 @@ import com.github.marschall.fixedlengthfile.SegmentIndicator;
 import com.github.marschall.fixedlengthfile.WritingLine;
 import com.github.marschall.fixedlengthfile.WritingLineCreator;
 
-public abstract class AbstractFixedLengthFileWriter<T> {
+public abstract class AbstractFixedLengthFileWriter<T> implements FixedLengthFileWriter<T> {
 
-  private final WritingLineCreator<?> writingLineCreator;
   private int recordSequenceNumber;
 
-  public AbstractFixedLengthFileWriter(WritingLineCreator<?> writingLineCreator) {
-    this.writingLineCreator = Objects.requireNonNull(writingLineCreator, "writingLineCreator");
+  public AbstractFixedLengthFileWriter() {
+    this.recordSequenceNumber = 0;
   }
 
-  public void open() {
-    WritingLine header = this.createHeader();
+  @Override
+  public void open(WritingLineCreator creator) {
+    WritingLine header = this.createHeader(creator);
     this.writeHeader(header);
   }
 
-  public void writeItems(List<? extends T> items) {
+  @Override
+  public void writeItems(WritingLineCreator creator, List<? extends T> items) {
     for (T item : items) {
-      WritingLine record = this.createRecord(item);
+      WritingLine record = this.createRecord(creator, item);
       this.writeRecord(record, item);
     }
   }
 
-  public void close() {
-    WritingLine trailer = this.createTrailer();
+  @Override
+  public void close(WritingLineCreator creator) {
+    WritingLine trailer = this.createTrailer(creator);
     this.writeTrailer(trailer);
   }
 
-  abstract WritingLine createHeader();
+  abstract WritingLine createHeader(WritingLineCreator creator);
 
   abstract void writeHeader(WritingLine header);
 
-  abstract WritingLine createTrailer();
+  abstract WritingLine createTrailer(WritingLineCreator creator);
 
   abstract void writeTrailer(WritingLine trailer);
 
-  abstract WritingLine createRecord(T item);
+  abstract WritingLine createRecord(WritingLineCreator creator, T item);
 
   abstract void writeRecord(WritingLine record, T item);
 
-  protected WritingLine createLine(SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators,
+  protected WritingLine createLine(WritingLineCreator creator,
+      SegmentedRecordDefinition recordDefinition, List<SegmentIndicator> segmentIndicators,
       StringFieldDefinition recordField, String recordType,
       UnsignedFieldDefinition recordSequenceField) {
-    WritingLine line = this.writingLineCreator.writingLineFor(recordDefinition, segmentIndicators);
+    WritingLine line = creator.writingLineFor(recordDefinition, segmentIndicators);
     line.writeString(recordField, recordType);
     line.writeUnsignedInt(recordSequenceField, this.recordSequenceNumber++);
     return line;
   }
 
-  protected WritingLine createLine(FixedLengthRecordDefinition recordDefinition,
+  protected WritingLine createLine(WritingLineCreator creator,
+      FixedLengthRecordDefinition recordDefinition,
       StringFieldDefinition recordField, String recordType,
       UnsignedFieldDefinition recordSequenceField) {
-    WritingLine line = this.writingLineCreator.writingLineFor(recordDefinition);
+    WritingLine line = creator.writingLineFor(recordDefinition);
     line.writeString(recordField, recordType);
     line.writeUnsignedInt(recordSequenceField, this.recordSequenceNumber++);
     return line;

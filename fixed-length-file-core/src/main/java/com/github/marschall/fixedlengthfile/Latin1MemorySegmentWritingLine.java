@@ -32,7 +32,7 @@ public final class Latin1MemorySegmentWritingLine extends AbstractWritingLine {
   }
 
   @Override
-  void writePaddingString(int offset, int padding) {
+  public void writePaddingString(int offset, int padding) {
     for (int i = 0; i < padding; i++) {
       // .asSlice(base, padding).fill((byte) ' ');
       writeCharAt(offset + i, ' ');
@@ -40,7 +40,7 @@ public final class Latin1MemorySegmentWritingLine extends AbstractWritingLine {
   }
   
   @Override
-  void writePaddingNumber(int offset, int padding) {
+  public void writePaddingNumber(int offset, int padding) {
     for (int i = 0; i < padding; i++) {
       writeCharAt(offset + i, '0');
     }
