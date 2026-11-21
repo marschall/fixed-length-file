@@ -65,5 +65,4 @@ public class FixedLengthFileWriter300 extends AbstractFixedLengthFileWriter<Obje
     record.writeUnsignedInt(D1.D05, 1);
   }
 
-
 }

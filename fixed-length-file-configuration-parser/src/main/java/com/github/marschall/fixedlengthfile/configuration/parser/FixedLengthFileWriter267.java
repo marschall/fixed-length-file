@@ -59,5 +59,4 @@ public class FixedLengthFileWriter267 extends AbstractFixedLengthFileWriter<Obje
   void writeRecord(WritingLine record, Object item) {
   }
 
-
 }

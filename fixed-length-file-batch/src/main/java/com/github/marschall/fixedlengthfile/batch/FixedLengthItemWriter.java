@@ -32,7 +32,7 @@ public class FixedLengthItemWriter<T> implements ResourceAwareItemWriterItemStre
   }
 
   @Override
-  public void write(Chunk<? extends T> chunk) throws Exception {
+  public void write(Chunk<? extends T> chunk) {
     this.fileWriter.writeItems(this.lineCreator, chunk.getItems());
   }
 
