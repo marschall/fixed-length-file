@@ -114,7 +114,7 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
   private void writeLocalTime(int segmentStart, UnsignedFieldDefinition field, LocalTime value) {
     int hhmmss = value.getHour() * 10000
         + value.getMinute() * 100
-        + value.getMinute();
+        + value.getSecond();
     if (field.getLength() == 8) {
       int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_00;
       writeUnsignedInt(segmentStart, field, hhmmsscc);
@@ -124,8 +124,8 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
   }
 
   private void writeLocalDateTime(int segmentStart, UnsignedFieldDefinition dateField, UnsignedFieldDefinition timeField, LocalDateTime value) {
-    writeLocalDate(dateField, value.toLocalDate());
-    writeLocalTime(timeField, value.toLocalTime());
+    writeLocalDate(segmentStart, dateField, value.toLocalDate());
+    writeLocalTime(segmentStart, timeField, value.toLocalTime());
   }
 
   private void writeBigDecimal(int segmentStart, UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,

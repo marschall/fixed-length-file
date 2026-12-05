@@ -200,8 +200,8 @@ class FixedLengthFileParserTests {
 
   @Test
   void toVarianVersion() {
-    assertEquals(FileDefinition.Version.of(3, 0), RepositoryFixedLengthFileParser.toVarianVersion("3.0"));
-    assertEquals(FileDefinition.Version.of(3, 1), RepositoryFixedLengthFileParser.toVarianVersion("3.1"));
+    assertEquals(FileDefinition.Version.of(3, 0), RepositoryFixedLengthFileParser.toVariantVersion("3.0"));
+    assertEquals(FileDefinition.Version.of(3, 1), RepositoryFixedLengthFileParser.toVariantVersion("3.1"));
   }
 
 }

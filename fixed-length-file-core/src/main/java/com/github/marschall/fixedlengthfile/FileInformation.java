@@ -52,7 +52,7 @@ public abstract sealed class FileInformation {
 
   public static final class Unknown extends FileInformation {
 
-    public static FileInformation INSTANCE = new Unknown();
+    public static final FileInformation INSTANCE = new Unknown();
 
     private Unknown() {
       super();

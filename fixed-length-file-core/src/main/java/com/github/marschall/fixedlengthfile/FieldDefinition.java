@@ -85,9 +85,9 @@ public abstract sealed class FieldDefinition {
 
       }
 
-      public static final class VarbatimStringFieldDefinition extends StringFieldDefinition {
+      public static final class VerbatimStringFieldDefinition extends StringFieldDefinition {
 
-        public VarbatimStringFieldDefinition(String name, int length, int offset) {
+        public VerbatimStringFieldDefinition(String name, int length, int offset) {
           super(name, length, offset);
         }
 

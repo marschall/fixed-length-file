@@ -43,7 +43,7 @@ public final class RepositoryFixedLengthFileParser extends AbstractFixedLengthFi
     if (isMain) {
       return new Main(toMainVersion(new String(array, 68, 3, ISO_8859_1)));
     } else {
-      return new Variant(toVarianVersion(new String(array, 2, 3, ISO_8859_1)));
+      return new Variant(toVariantVersion(new String(array, 2, 3, ISO_8859_1)));
     }
   }
 
@@ -54,7 +54,7 @@ public final class RepositoryFixedLengthFileParser extends AbstractFixedLengthFi
     return FileDefinition.Version.of(major, minor);
   }
   
-  static FileDefinition.Version toVarianVersion(String version) {
+  static FileDefinition.Version toVariantVersion(String version) {
     // 3.0 -> 3.0
     if (version.charAt(1) != '.') {
       throw new FileFormatException("Expected '.' at second index of " + version);

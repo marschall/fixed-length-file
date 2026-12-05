@@ -25,7 +25,7 @@ import org.openjdk.jol.info.ClassLayout;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.TrimmedStringFieldDefinition;
-import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.VarbatimStringFieldDefinition;
+import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition.VerbatimStringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
 import com.github.marschall.fixedlengthfile.FileDefinition.Version;
@@ -60,7 +60,7 @@ class ReadableLineTests {
       FIELD4 = new TrimmedStringFieldDefinition("FIELD-4", 6, FIELD3.getOffset() + FIELD3.getLength());
       FIELD5 = new TrimmedStringFieldDefinition("FIELD-5", 6, FIELD4.getOffset() + FIELD4.getLength());
       FIELD6 = new UnsignedFieldDefinition("FIELD-6", 2, FIELD5.getOffset() + FIELD5.getLength());
-      FIELD8 = new VarbatimStringFieldDefinition("FIELD-8", 1, FIELD6.getOffset() + FIELD6.getLength());
+      FIELD8 = new VerbatimStringFieldDefinition("FIELD-8", 1, FIELD6.getOffset() + FIELD6.getLength());
     }
 
     static RecordDefinition definition() {
@@ -127,7 +127,7 @@ class ReadableLineTests {
             TIME_FIELD8.getDelegate().getOffset() + TIME_FIELD8.getDelegate().getLength()));
         EXPONENT_FIELD = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("EXPONENT-FIELD", 1,
             AMOUNT_FIELD.getDelegate().getOffset() + AMOUNT_FIELD.getDelegate().getLength()));
-        STRING_FIELD = new SegmentFieldDefinition<>(0, new VarbatimStringFieldDefinition("STRING-FIELD", 1,
+        STRING_FIELD = new SegmentFieldDefinition<>(0, new VerbatimStringFieldDefinition("STRING-FIELD", 1,
             EXPONENT_FIELD.getDelegate().getOffset() + EXPONENT_FIELD.getDelegate().getLength()));
       }
 
