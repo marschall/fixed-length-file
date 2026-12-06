@@ -77,7 +77,7 @@ abstract class AbstractWritableLineCreator implements WritableLineCreator {
   @Override
   public WritableLine writableLineFor(FixedLengthRecordDefinition recordDefinition) {
     WritableLine line = instantiate(NoSegment.INSTANCE, recordDefinition.getMaximumLength());
-    
+
     // first field is record type
     StringFieldDefinition recordDefinitionField = (StringFieldDefinition) recordDefinition.getFields().getFirst();
     line.writeString(recordDefinitionField, recordDefinition.getType());

@@ -26,7 +26,7 @@ public enum SegmentIndicator {
   static final char SPACES_VALUE = 'S';
 
   abstract char getValue();
-  
+
   static SegmentIndicator fromChar(char c) {
     return switch (c) {
       case SegmentIndicator.PRESENT_VALUE -> SegmentIndicator.PRESENT;

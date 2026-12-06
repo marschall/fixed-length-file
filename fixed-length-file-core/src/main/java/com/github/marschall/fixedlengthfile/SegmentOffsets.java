@@ -10,7 +10,7 @@ sealed interface SegmentOffsets {
   static final int SEGMENT_IS_SPACES = -2;
 
   int getSegmentOffset(int segmentIndex);
-  
+
   List<SegmentIndicator> toSegmentIndicators();
 
   // TODO boolean counts towards record length
