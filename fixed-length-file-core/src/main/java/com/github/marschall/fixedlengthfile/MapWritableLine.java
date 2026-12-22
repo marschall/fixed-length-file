@@ -25,16 +25,25 @@ public final class MapWritableLine implements WritableLine {
 
   @Override
   public void writeUnsignedInt(UnsignedFieldDefinition field, int value) {
+    if (value < 0) {
+      throw new IllegalArgumentException("negative values not supported");
+    }
     this.values.put(field, value);
   }
 
   @Override
   public void writeUnsignedLong(UnsignedFieldDefinition field, long value) {
+    if (value < 0) {
+      throw new IllegalArgumentException("negative values not supported");
+    }
     this.values.put(field, value);
   }
 
   @Override
   public void writeString(StringFieldDefinition field, String value) {
+    if (value != null && value.length() > field.getLength()) {
+      throw new IllegalArgumentException("value too large");
+    }
     this.values.put(field, Objects.requireNonNullElse(value, ""));
   }
 
@@ -46,21 +55,63 @@ public final class MapWritableLine implements WritableLine {
 
   @Override
   public void writeLocalDate(UnsignedFieldDefinition field, LocalDate value) {
-    // TODO Auto-generated method stub
-    
+    this.values.put(field, dateToInteger(value));
+  }
+
+  private static Integer dateToInteger(LocalDate value) {
+    if (value == null) {
+      return 0;
+    }
+    return value.getYear() * 10000
+        + value.getMonthValue() * 100
+        + value.getDayOfMonth();
   }
 
   @Override
   public void writeLocalTime(UnsignedFieldDefinition field, LocalTime value) {
-    // TODO Auto-generated method stub
-    
+    this.values.put(field, timeToInteger(field, value));
+  }
+
+  private static Integer timeToInteger(UnsignedFieldDefinition field, LocalTime value) {
+    if (value == null) {
+      return 0;
+    }
+    return switch (field.getLength()) {
+      case 6 -> timeToInteger6(value);
+      case 8 -> timeToInteger8(value);
+      default -> throw new IllegalArgumentException("unsupported field length");
+    };
+  }
+
+  private static Integer timeToInteger6(LocalTime value) {
+    if (value == null) {
+      return 0;
+    }
+    return value.getHour() * 10000
+        + value.getMinute() * 100
+        + value.getSecond();
+  }
+  
+  private static Integer timeToInteger8(LocalTime value) {
+    if (value == null) {
+      return 0;
+    }
+    return value.getHour() * 1000000
+        + value.getMinute() * 10000
+        + value.getSecond() * 100
+        + value.getNano() / 10_000_000;
   }
 
   @Override
   public void writeLocalDateTime(UnsignedFieldDefinition dateField, UnsignedFieldDefinition timeField,
       LocalDateTime value) {
-    // TODO Auto-generated method stub
-    
+    if (value != null) {
+      this.writeLocalDate(dateField, value.toLocalDate());
+      this.writeLocalTime(timeField, value.toLocalTime());
+    } else {
+      this.writeLocalDate(dateField, null);
+      this.writeLocalTime(timeField, null);
+    }
   }
 
   @Override
@@ -77,36 +128,48 @@ public final class MapWritableLine implements WritableLine {
 
   @Override
   public void writeUnsignedInt(SegmentFieldDefinition<UnsignedFieldDefinition> field, int value) {
+    if (value < 0) {
+      throw new IllegalArgumentException("negative values not supported");
+    }
     this.values.put(field, value);
   }
 
   @Override
   public void writeUnsignedLong(SegmentFieldDefinition<UnsignedFieldDefinition> field, long value) {
+    if (value < 0) {
+      throw new IllegalArgumentException("negative values not supported");
+    }
     this.values.put(field, value);
   }
 
   @Override
   public void writeString(SegmentFieldDefinition<StringFieldDefinition> field, String value) {
+    if (value != null && value.length() > field.getLength()) {
+      throw new IllegalArgumentException("value too large");
+    }
     this.values.put(field, Objects.requireNonNullElse(value, ""));
   }
 
   @Override
   public void writeLocalDate(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalDate value) {
-    // TODO Auto-generated method stub
-    
+    this.values.put(field, dateToInteger(value));
   }
 
   @Override
   public void writeLocalTime(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalTime value) {
-    // TODO Auto-generated method stub
-    
+    this.values.put(field, timeToInteger(field.getDelegate(), value));
   }
 
   @Override
   public void writeLocalDateTime(SegmentFieldDefinition<UnsignedFieldDefinition> dateField,
       SegmentFieldDefinition<UnsignedFieldDefinition> timeField, LocalDateTime value) {
-    // TODO Auto-generated method stub
-    
+    if (value != null) {
+      this.writeLocalDate(dateField, value.toLocalDate());
+      this.writeLocalTime(timeField, value.toLocalTime());
+    } else {
+      this.writeLocalDate(dateField, null);
+      this.writeLocalTime(timeField, null);
+    }
   }
 
   @Override
