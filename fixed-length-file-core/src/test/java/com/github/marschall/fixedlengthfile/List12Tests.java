@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -443,6 +444,49 @@ class List12Tests {
 
     assertTrue(list.retainAll(Set.of("second")));
     assertEquals(List.of("second"), list);
+  }
+
+  @Test
+  void sortNoComparator() {
+    List<Integer> list = new List12<>();
+
+    list.sort(null);
+    assertTrue(list.isEmpty());
+    
+    list.add(2);
+    list.sort(null);
+    assertEquals(List.of(2), list);
+    
+    list.add(1);
+    list.sort(null);
+    assertEquals(List.of(1, 2), list);
+    
+    list.clear();
+    assertTrue(list.addAll(List.of(1, 2)));
+    list.sort(null);
+    assertEquals(List.of(1, 2), list);
+  }
+
+  @Test
+  void sortWithComparator() {
+    Comparator<Integer> comparator = Integer::compareUnsigned;
+    List<Integer> list = new List12<>();
+
+    list.sort(comparator);
+    assertTrue(list.isEmpty());
+    
+    list.add(-1);
+    list.sort(comparator);
+    assertEquals(List.of(-1), list);
+    
+    list.add(Integer.MIN_VALUE);
+    list.sort(comparator);
+    assertEquals(List.of(Integer.MIN_VALUE, -1), list);
+    
+    list.clear();
+    assertTrue(list.addAll(List.of(Integer.MIN_VALUE, -1)));
+    list.sort(comparator);
+    assertEquals(List.of(Integer.MIN_VALUE, -1), list);
   }
 
   @Disabled

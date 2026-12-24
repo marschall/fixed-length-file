@@ -3,6 +3,7 @@ package com.github.marschall.fixedlengthfile;
 import java.lang.reflect.Array;
 import java.util.AbstractList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
@@ -156,6 +157,29 @@ public final class List12<E> implements List<E>, RandomAccess {
     // TODO empty, same size
     Objects.checkFromToIndex(fromIndex, toIndex, this.size());
     return new SubList(fromIndex, toIndex);
+  }
+  
+  @SuppressWarnings({ "rawtypes", "unchecked" })
+  @Override
+  public void sort(Comparator<? super E> c) {
+    // only sort if we have two elements
+    if (this.second != null) {
+      if (c != null) {
+        if (c.compare(this.first, this.second) > 0) {
+          this.swap();
+        }
+      } else {
+        if (((Comparable) this.first).compareTo(this.second) > 0) {
+          swap();
+        }
+      }
+    }
+  }
+
+  private void swap() {
+    E temp = this.first;
+    this.first = this.second;
+    this.second = temp;
   }
 
   @Override
@@ -538,7 +562,7 @@ public final class List12<E> implements List<E>, RandomAccess {
 
     @Override
     public E get(int index) {
-      // FIXME check index
+      Objects.checkIndex(index, this.size());
       return List12.this.get(index + (int) this.fromIndex);
     }
 

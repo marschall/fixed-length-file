@@ -387,7 +387,7 @@ public final class SegmentIndicatorList4 implements List<SegmentIndicator>, Rand
 
     @Override
     public SegmentIndicator get(int index) {
-      // FIXME check index
+      Objects.checkIndex(index, this.size());
       return SegmentIndicatorList4.this.get(index + (int) this.fromIndex);
     }
 
