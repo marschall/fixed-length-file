@@ -15,17 +15,14 @@ import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 
 public final class MapWritableLine implements WritableLine {
-  
+
   private final RecordDefinition recordDefinition;
-  
+
   private final Map<FieldDefinition, Object> values;
-  
-  private final Map<StringFieldDefinition, SegmentIndicator> segmentIndicators;
-  
+
   public MapWritableLine(RecordDefinition recordDefinition) {
     this.recordDefinition = recordDefinition;
     this.values = new HashMap<>();
-    this.segmentIndicators = new HashMap<>();
   }
 
   @Override
@@ -48,7 +45,6 @@ public final class MapWritableLine implements WritableLine {
 
   @Override
   public void writeSegmentIndicator(StringFieldDefinition field, SegmentIndicator indicator) {
-    this.segmentIndicators.put(field, indicator);
     this.values.put(field, Character.toString(indicator.getValue()));
   }
 
@@ -83,18 +79,12 @@ public final class MapWritableLine implements WritableLine {
   }
 
   private static Integer timeToInteger6(LocalTime value) {
-    if (value == null) {
-      return 0;
-    }
     return value.getHour() * 10000
         + value.getMinute() * 100
         + value.getSecond();
   }
   
   private static Integer timeToInteger8(LocalTime value) {
-    if (value == null) {
-      return 0;
-    }
     return value.getHour() * 1000000
         + value.getMinute() * 10000
         + value.getSecond() * 100
@@ -116,41 +106,56 @@ public final class MapWritableLine implements WritableLine {
   @Override
   public void writeBigDecimal(UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,
       BigDecimal value, int scale) {
+    
+    boolean isInteger = isInteger(amountField);
     if (value != null) {
       BigDecimal fieldValue = value.movePointRight(scale);
-      if (amountField.getLength() <= 9) {
+      if (isInteger) {
         writeUnsignedInt(amountField, fieldValue.intValueExact());
       } else {
         writeUnsignedLong(amountField, fieldValue.longValueExact());
       }
-    } else {
+    } else if (isInteger) {
       writeUnsignedInt(amountField, 0);
+    } else {
+      writeUnsignedLong(amountField, 0L);
     }
     writeUnsignedInt(exponentField, scale);
   }
 
   private void assertValue(UnsignedFieldDefinition field, int value) {
     if (value < 0) {
-      throw new IllegalArgumentException("negative values for field " + field + " not supported, was" + value);
+      throw new IllegalArgumentException("negative values for field " + field + " not supported, was " + value);
     }
     if (AbstractWritableLine.digits(value) > field.getLength()) {
       throw new IllegalArgumentException("value " + value + " too large for field " + field);
     }
   }
 
+  private void assertValue(SegmentFieldDefinition<UnsignedFieldDefinition> field, int value) {
+    assertValue(field.getDelegate(), value);
+  }
+
   private void assertValue(UnsignedFieldDefinition field, long value) {
     if (value < 0L) {
-      throw new IllegalArgumentException("negative values for field " + field + " not supported, was" + value);
+      throw new IllegalArgumentException("negative values for field " + field + " not supported, was " + value);
     }
     if (AbstractWritableLine.digits(value) > field.getLength()) {
       throw new IllegalArgumentException("value " + value + " too large for field " + field);
     }
   }
-  
+
+  private void assertValue(SegmentFieldDefinition<UnsignedFieldDefinition> field, long value) {
+    assertValue(field.getDelegate(), value);
+  }
+
   private void assertValue(StringFieldDefinition field, String value) {
     if (value != null && value.length() > field.getLength()) {
       throw new IllegalArgumentException("value '" + value + "' too large for field: " + field);
     }
+  }
+  private void assertValue(SegmentFieldDefinition<StringFieldDefinition> field, String value) {
+    assertValue(field.getDelegate(), value);
   }
 
   private void assertSegmentPresent(SegmentFieldDefinition<?> field) {
@@ -160,28 +165,28 @@ public final class MapWritableLine implements WritableLine {
     SegmentDefinition segmentDefinition = segmentedRecordDefinition.getSegmentDefinitions().get(field.getSegmentIndex());
     Object segmentIndicator = this.values.get(segmentDefinition.getSegmentIndicatorField());
     if (segmentIndicator == null || !segmentIndicator.equals(Character.toString(SegmentIndicator.PRESENT_VALUE))) {
-      throw new IllegalStateException("Segment " + segmentDefinition + " not presnet");
+      throw new IllegalStateException("Segment " + segmentDefinition + " not present");
     }
   }
 
   @Override
   public void writeUnsignedInt(SegmentFieldDefinition<UnsignedFieldDefinition> field, int value) {
     assertSegmentPresent(field);
-    assertValue(field.getDelegate(), value);
+    assertValue(field, value);
     this.values.put(field, value);
   }
 
   @Override
   public void writeUnsignedLong(SegmentFieldDefinition<UnsignedFieldDefinition> field, long value) {
     assertSegmentPresent(field);
-    assertValue(field.getDelegate(), value);
+    assertValue(field, value);
     this.values.put(field, value);
   }
 
   @Override
   public void writeString(SegmentFieldDefinition<StringFieldDefinition> field, String value) {
     assertSegmentPresent(field);
-    assertValue(field.getDelegate(), value);
+    assertValue(field, value);
     this.values.put(field, Objects.requireNonNullElse(value, ""));
   }
 
@@ -216,19 +221,33 @@ public final class MapWritableLine implements WritableLine {
       SegmentFieldDefinition<UnsignedFieldDefinition> exponentField, BigDecimal value, int scale) {
     assertSegmentPresent(amountField);
     assertSegmentPresent(exponentField);
-    BigDecimal fieldValue = value.movePointRight(scale);
-    if (amountField.getLength() <= 9) {
-      writeUnsignedInt(amountField, fieldValue.intValueExact());
+    boolean isInteger = isInteger(amountField);
+    if (value != null) {
+      BigDecimal fieldValue = value.movePointRight(scale);
+      if (isInteger) {
+        writeUnsignedInt(amountField, fieldValue.intValueExact());
+      } else {
+        writeUnsignedLong(amountField, fieldValue.longValueExact());
+      }
+    } else if (isInteger) {
+      writeUnsignedInt(amountField, 0);
     } else {
-      writeUnsignedLong(amountField, fieldValue.longValueExact());
+      writeUnsignedLong(amountField, 0L);
     }
     writeUnsignedInt(exponentField, scale);
     
   }
 
+  private static boolean isInteger(SegmentFieldDefinition<UnsignedFieldDefinition> field) {
+    return isInteger(field.getDelegate());
+  }
+  
+  private static boolean isInteger(UnsignedFieldDefinition field) {
+    return field.getLength() <= 9;
+  }
+
   public Map<FieldDefinition, Object> getValues() {
     return Map.copyOf(this.values);
   }
-
 
 }

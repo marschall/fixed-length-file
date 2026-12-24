@@ -67,7 +67,7 @@ public final class MapReadableLine extends AbstractReadableLine {
     if (value != null) {
       return (Long) value;
     }
-    return 0;
+    return 0L;
   }
   
   @Override
@@ -76,7 +76,7 @@ public final class MapReadableLine extends AbstractReadableLine {
     if (value != null) {
       return (Long) value;
     }
-    return 0;
+    return 0L;
   }
 
   @Override

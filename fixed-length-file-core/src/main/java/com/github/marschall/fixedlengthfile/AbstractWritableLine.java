@@ -66,7 +66,7 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
       for (int i = 0; i < s.length(); i++) {
         char c = s.charAt(i);
         if (c > 255) {
-          throw new IllegalArgumentException("non-latin 1 character encountered");
+          throw new IllegalArgumentException("non-latin 1 character encountered for field " + field);
         }
         writeCharAt(offset + i, c);
       }
@@ -105,22 +105,24 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
   }
 
   private void writeLocalDate(int segmentStart, UnsignedFieldDefinition field, LocalDate value) {
-    int yyyyMMdd = value.getYear() * 10000
-        + value.getMonthValue() * 100
-        + value.getDayOfMonth();
-    writeUnsignedInt(segmentStart, field, yyyyMMdd);
+    if (value != null) {
+      int yyyyMMdd = value.getYear() * 10000 + value.getMonthValue() * 100 + value.getDayOfMonth();
+      writeUnsignedInt(segmentStart, field, yyyyMMdd);
+    }
+    // no need for else as line is initialized
   }
 
   private void writeLocalTime(int segmentStart, UnsignedFieldDefinition field, LocalTime value) {
-    int hhmmss = value.getHour() * 10000
-        + value.getMinute() * 100
-        + value.getSecond();
-    if (field.getLength() == 8) {
-      int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_000;
-      writeUnsignedInt(segmentStart, field, hhmmsscc);
-    } else {
-      writeUnsignedInt(segmentStart, field, hhmmss);
+    if (value != null) {
+      int hhmmss = value.getHour() * 10000 + value.getMinute() * 100 + value.getSecond();
+      if (field.getLength() == 8) {
+        int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_000;
+        writeUnsignedInt(segmentStart, field, hhmmsscc);
+      } else {
+        writeUnsignedInt(segmentStart, field, hhmmss);
+      } 
     }
+    // no need for else as line is initialized
   }
 
   private void writeLocalDateTime(int segmentStart, UnsignedFieldDefinition dateField, UnsignedFieldDefinition timeField, LocalDateTime value) {
@@ -229,7 +231,8 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
   public void writeBigDecimal(SegmentFieldDefinition<UnsignedFieldDefinition> amountField,
       SegmentFieldDefinition<UnsignedFieldDefinition> exponentField, BigDecimal value, int scale) {
     if (amountField.getSegmentIndex() != exponentField.getSegmentIndex()) {
-      throw new IllegalArgumentException("amount and expontent field must be in same segment");
+      throw new IllegalArgumentException("amount and expontent field must be in same segment"
+          + " amount field " + amountField + " exponent field " + exponentField);
     }
     writeBigDecimal(getSegmentStart(amountField), amountField.getDelegate(), exponentField.getDelegate(), value, scale);
   }
