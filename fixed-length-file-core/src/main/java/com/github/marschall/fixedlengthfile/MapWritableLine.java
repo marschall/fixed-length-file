@@ -11,39 +11,38 @@ import java.util.Objects;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.UnsignedFieldDefinition;
 import com.github.marschall.fixedlengthfile.FieldDefinition.SegmentFieldDefinition;
+import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentDefinition;
+import com.github.marschall.fixedlengthfile.RecordDefinition.SegmentedRecordDefinition;
 
 public final class MapWritableLine implements WritableLine {
+  
+  private final RecordDefinition recordDefinition;
   
   private final Map<FieldDefinition, Object> values;
   
   private final Map<StringFieldDefinition, SegmentIndicator> segmentIndicators;
   
-  public MapWritableLine() {
+  public MapWritableLine(RecordDefinition recordDefinition) {
+    this.recordDefinition = recordDefinition;
     this.values = new HashMap<>();
     this.segmentIndicators = new HashMap<>();
   }
 
   @Override
   public void writeUnsignedInt(UnsignedFieldDefinition field, int value) {
-    if (value < 0) {
-      throw new IllegalArgumentException("negative values not supported");
-    }
+    assertValue(field, value);
     this.values.put(field, value);
   }
 
   @Override
   public void writeUnsignedLong(UnsignedFieldDefinition field, long value) {
-    if (value < 0) {
-      throw new IllegalArgumentException("negative values not supported");
-    }
+    assertValue(field, value);
     this.values.put(field, value);
   }
 
   @Override
   public void writeString(StringFieldDefinition field, String value) {
-    if (value != null && value.length() > field.getLength()) {
-      throw new IllegalArgumentException("value too large");
-    }
+    assertValue(field, value);
     this.values.put(field, Objects.requireNonNullElse(value, ""));
   }
 
@@ -117,52 +116,92 @@ public final class MapWritableLine implements WritableLine {
   @Override
   public void writeBigDecimal(UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,
       BigDecimal value, int scale) {
-    BigDecimal fieldValue = value.movePointRight(scale);
-    if (amountField.getLength() <= 9) {
-      writeUnsignedInt(amountField, fieldValue.intValueExact());
+    if (value != null) {
+      BigDecimal fieldValue = value.movePointRight(scale);
+      if (amountField.getLength() <= 9) {
+        writeUnsignedInt(amountField, fieldValue.intValueExact());
+      } else {
+        writeUnsignedLong(amountField, fieldValue.longValueExact());
+      }
     } else {
-      writeUnsignedLong(amountField, fieldValue.longValueExact());
+      writeUnsignedInt(amountField, 0);
     }
     writeUnsignedInt(exponentField, scale);
   }
 
+  private void assertValue(UnsignedFieldDefinition field, int value) {
+    if (value < 0) {
+      throw new IllegalArgumentException("negative values for field " + field + " not supported, was" + value);
+    }
+    if (AbstractWritableLine.digits(value) > field.getLength()) {
+      throw new IllegalArgumentException("value " + value + " too large for field " + field);
+    }
+  }
+
+  private void assertValue(UnsignedFieldDefinition field, long value) {
+    if (value < 0L) {
+      throw new IllegalArgumentException("negative values for field " + field + " not supported, was" + value);
+    }
+    if (AbstractWritableLine.digits(value) > field.getLength()) {
+      throw new IllegalArgumentException("value " + value + " too large for field " + field);
+    }
+  }
+  
+  private void assertValue(StringFieldDefinition field, String value) {
+    if (value != null && value.length() > field.getLength()) {
+      throw new IllegalArgumentException("value '" + value + "' too large for field: " + field);
+    }
+  }
+
+  private void assertSegmentPresent(SegmentFieldDefinition<?> field) {
+    if (!(this.recordDefinition instanceof SegmentedRecordDefinition segmentedRecordDefinition)) {
+      throw new IllegalStateException("non-segmented record");
+    }
+    SegmentDefinition segmentDefinition = segmentedRecordDefinition.getSegmentDefinitions().get(field.getSegmentIndex());
+    Object segmentIndicator = this.values.get(segmentDefinition.getSegmentIndicatorField());
+    if (segmentIndicator == null || !segmentIndicator.equals(Character.toString(SegmentIndicator.PRESENT_VALUE))) {
+      throw new IllegalStateException("Segment " + segmentDefinition + " not presnet");
+    }
+  }
+
   @Override
   public void writeUnsignedInt(SegmentFieldDefinition<UnsignedFieldDefinition> field, int value) {
-    if (value < 0) {
-      throw new IllegalArgumentException("negative values not supported");
-    }
+    assertSegmentPresent(field);
+    assertValue(field.getDelegate(), value);
     this.values.put(field, value);
   }
 
   @Override
   public void writeUnsignedLong(SegmentFieldDefinition<UnsignedFieldDefinition> field, long value) {
-    if (value < 0) {
-      throw new IllegalArgumentException("negative values not supported");
-    }
+    assertSegmentPresent(field);
+    assertValue(field.getDelegate(), value);
     this.values.put(field, value);
   }
 
   @Override
   public void writeString(SegmentFieldDefinition<StringFieldDefinition> field, String value) {
-    if (value != null && value.length() > field.getLength()) {
-      throw new IllegalArgumentException("value too large");
-    }
+    assertSegmentPresent(field);
+    assertValue(field.getDelegate(), value);
     this.values.put(field, Objects.requireNonNullElse(value, ""));
   }
 
   @Override
   public void writeLocalDate(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalDate value) {
+    assertSegmentPresent(field);
     this.values.put(field, dateToInteger(value));
   }
 
   @Override
   public void writeLocalTime(SegmentFieldDefinition<UnsignedFieldDefinition> field, LocalTime value) {
+    assertSegmentPresent(field);
     this.values.put(field, timeToInteger(field.getDelegate(), value));
   }
 
   @Override
   public void writeLocalDateTime(SegmentFieldDefinition<UnsignedFieldDefinition> dateField,
       SegmentFieldDefinition<UnsignedFieldDefinition> timeField, LocalDateTime value) {
+    assertSegmentPresent(dateField);
+    assertSegmentPresent(timeField);
     if (value != null) {
       this.writeLocalDate(dateField, value.toLocalDate());
       this.writeLocalTime(timeField, value.toLocalTime());
@@ -175,6 +214,8 @@ public final class MapWritableLine implements WritableLine {
   @Override
   public void writeBigDecimal(SegmentFieldDefinition<UnsignedFieldDefinition> amountField,
       SegmentFieldDefinition<UnsignedFieldDefinition> exponentField, BigDecimal value, int scale) {
+    assertSegmentPresent(amountField);
+    assertSegmentPresent(exponentField);
     BigDecimal fieldValue = value.movePointRight(scale);
     if (amountField.getLength() <= 9) {
       writeUnsignedInt(amountField, fieldValue.intValueExact());

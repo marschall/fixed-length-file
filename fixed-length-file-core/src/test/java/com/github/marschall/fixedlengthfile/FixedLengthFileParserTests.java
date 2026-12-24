@@ -61,7 +61,7 @@ class FixedLengthFileParserTests {
         TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
         FIELD2 = new TrimmedStringFieldDefinition("FIELD-2", 3, TYPE.getOffset() + TYPE.getLength());
         FIELD3 = new UnsignedFieldDefinition("FIELD-3", 3, FIELD2.getOffset() + FIELD2.getLength());
-        S1 = new TrimmedStringFieldDefinition("S1", 1, FIELD3.getOffset() + FIELD3.getLength());
+        S1 = new TrimmedStringFieldDefinition("SEGMENT_INDICATOR", 1, FIELD3.getOffset() + FIELD3.getLength());
         S2 = new TrimmedStringFieldDefinition("S2", 1, S1.getOffset() + S1.getLength());
         S3 = new TrimmedStringFieldDefinition("S3", 1, S2.getOffset() + S2.getLength());
       }
@@ -73,7 +73,7 @@ class FixedLengthFileParserTests {
 
       static final class Segment1 {
 
-        static final SegmentFieldDefinition<StringFieldDefinition> S1_1 = new SegmentFieldDefinition<>(0, new TrimmedStringFieldDefinition("S1-1", 1, 0));
+        static final SegmentFieldDefinition<StringFieldDefinition> S1_1 = new SegmentFieldDefinition<>(0, new TrimmedStringFieldDefinition("SEGMENT_INDICATOR-1", 1, 0));
 
         static SegmentDefinition definition() {
           return new SegmentDefinition(0, R.S1, List.of(S1_1));

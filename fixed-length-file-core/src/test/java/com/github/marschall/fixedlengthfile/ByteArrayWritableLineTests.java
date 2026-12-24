@@ -156,7 +156,7 @@ class ByteArrayWritableLineTests {
       line.writeLocalDateTime(H.DATE_FIELD3, H.TIME_FIELD3, expectedLocalDateTime3);
       line.writeBigDecimal(H.BIG_INTEGER_FIELD, H.BIG_INTEGER_FIELD_EXPONENT, BigDecimal.valueOf(12345L, 2), 2);
     });
-    assertEquals("H200104051015152008011516535320150414122829230123452", content);
+    assertEquals("H200104051015232008011516530820150414122842120123452", content);
   }
 
   @Test

@@ -116,7 +116,7 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
         + value.getMinute() * 100
         + value.getSecond();
     if (field.getLength() == 8) {
-      int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_00;
+      int hhmmsscc = hhmmss * 100 + value.getNano() / 10_000_000;
       writeUnsignedInt(segmentStart, field, hhmmsscc);
     } else {
       writeUnsignedInt(segmentStart, field, hhmmss);
