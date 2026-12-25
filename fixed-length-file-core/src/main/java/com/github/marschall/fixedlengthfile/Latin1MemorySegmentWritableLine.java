@@ -54,7 +54,7 @@ public final class Latin1MemorySegmentWritableLine extends AbstractWritableLine 
 
   private static byte[] toLatin1ByteArray(int i) {
     // REVIEW could be pooled
-    int digits = digits(i);
+    int digits = Utils.digits(i);
     byte[] buffer = new byte[digits];
     int remaining = i;
     for (int j = 0; j < digits; j++) {

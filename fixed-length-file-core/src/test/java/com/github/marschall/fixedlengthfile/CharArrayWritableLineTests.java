@@ -59,15 +59,16 @@ class CharArrayWritableLineTests {
     static final UnsignedFieldDefinition BIG_INTEGER_FIELD_EXPONENT;
 
     static {
-      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-      DATE_FIELD1 = new UnsignedFieldDefinition("DATE-FIELD1", 8, TYPE.getOffset() + TYPE.getLength());
-      TIME_FIELD1 = new UnsignedFieldDefinition("TIME-FIELD1", 6, DATE_FIELD1.getOffset() + DATE_FIELD1.getLength());
-      DATE_FIELD2 = new UnsignedFieldDefinition("DATE-FIELD2", 8, TIME_FIELD1.getOffset() + TIME_FIELD1.getLength());
-      TIME_FIELD2 = new UnsignedFieldDefinition("TIME-FIELD2", 6, DATE_FIELD2.getOffset() + DATE_FIELD2.getLength());
-      DATE_FIELD3 = new UnsignedFieldDefinition("DATE-FIELD2", 8, TIME_FIELD2.getOffset() + TIME_FIELD2.getLength());
-      TIME_FIELD3 = new UnsignedFieldDefinition("TIME-FIELD2", 8, DATE_FIELD3.getOffset() + DATE_FIELD3.getLength());
-      BIG_INTEGER_FIELD = new UnsignedFieldDefinition("FIELD-6", 6, TIME_FIELD3.getOffset() + TIME_FIELD3.getLength());
-      BIG_INTEGER_FIELD_EXPONENT = new UnsignedFieldDefinition("FIELD-7", 1, BIG_INTEGER_FIELD.getOffset() + BIG_INTEGER_FIELD.getLength());
+      FieldBuilder builder = new FieldBuilder();
+      TYPE = builder.buildTrimmedStringField("TYPE", 1);
+      DATE_FIELD1 = builder.buildUnsignedField("DATE-FIELD1", 8);
+      TIME_FIELD1 = builder.buildUnsignedField("TIME-FIELD1", 6);
+      DATE_FIELD2 = builder.buildUnsignedField("DATE-FIELD2", 8);
+      TIME_FIELD2 = builder.buildUnsignedField("TIME-FIELD2", 6);
+      DATE_FIELD3 = builder.buildUnsignedField("DATE-FIELD2", 8);
+      TIME_FIELD3 = builder.buildUnsignedField("TIME-FIELD2", 8);
+      BIG_INTEGER_FIELD = builder.buildUnsignedField("FIELD-6", 6);
+      BIG_INTEGER_FIELD_EXPONENT = builder.buildUnsignedField("FIELD-7", 1);
     }
 
     static RecordDefinition definition() {
@@ -83,9 +84,10 @@ class CharArrayWritableLineTests {
     static final UnsignedFieldDefinition BIG_INTEGER_FIELD_EXPONENT;
 
     static {
-      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-      BIG_INTEGER_FIELD = new UnsignedFieldDefinition("FIELD-6", 6, TYPE.getOffset() + TYPE.getLength());
-      BIG_INTEGER_FIELD_EXPONENT = new UnsignedFieldDefinition("FIELD-7", 1, BIG_INTEGER_FIELD.getOffset() + BIG_INTEGER_FIELD.getLength());
+      FieldBuilder builder = new FieldBuilder();
+      TYPE = builder.buildTrimmedStringField("TYPE", 1);
+      BIG_INTEGER_FIELD = builder.buildUnsignedField("FIELD-6", 6);
+      BIG_INTEGER_FIELD_EXPONENT = builder.buildUnsignedField("FIELD-7", 1);
     }
 
     static RecordDefinition definition() {

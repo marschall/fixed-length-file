@@ -1,6 +1,7 @@
 package com.github.marschall.fixedlengthfile;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.github.marschall.fixedlengthfile.FieldDefinition.OffsetFieldDefinition.StringFieldDefinition;
 import com.github.marschall.fixedlengthfile.RecordDefinition.FixedLengthRecordDefinition;
@@ -26,6 +27,19 @@ public final class MapWritableLineCreator implements WritableLineCreator {
     MapWritableLine line = new MapWritableLine(recordDefinition);
     line.writeString((StringFieldDefinition) recordDefinition.getFields().getFirst(), recordDefinition.getType());
     return line;
+  }
+
+  public ReadableLine readableLineFor(FixedLengthRecordDefinition recordDefinition, Consumer<WritableLine> writer) {
+    WritableLine line = this.writableLineFor(recordDefinition);
+    writer.accept(line);
+    return new MapReadableLine(recordDefinition, ((MapWritableLine) line).getValues());
+  }
+
+  public ReadableLine readableLineFor(SegmentedRecordDefinition recordDefinition,
+      List<SegmentIndicator> segmentIndicators, Consumer<WritableLine> writer) {
+    WritableLine line = this.writableLineFor(recordDefinition, segmentIndicators);
+    writer.accept(line);
+    return new MapReadableLine(recordDefinition, ((MapWritableLine) line).getValues());
   }
 
 }

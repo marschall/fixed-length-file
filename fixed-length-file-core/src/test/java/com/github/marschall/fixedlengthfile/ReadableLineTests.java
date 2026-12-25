@@ -117,18 +117,13 @@ class ReadableLineTests {
       static final SegmentFieldDefinition<StringFieldDefinition> STRING_FIELD;
 
       static {
-
-        DATE_FIELD = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("DATE-FIELD", 8, 0));
-        TIME_FIELD6 = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("TIME-FIELD-6", 6,
-            DATE_FIELD.getDelegate().getOffset() + DATE_FIELD.getDelegate().getLength()));
-        TIME_FIELD8 = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("TIME-FIELD-8", 8,
-            TIME_FIELD6.getDelegate().getOffset() + TIME_FIELD6.getDelegate().getLength()));
-        AMOUNT_FIELD = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("AMOUNT-FIELD", 12,
-            TIME_FIELD8.getDelegate().getOffset() + TIME_FIELD8.getDelegate().getLength()));
-        EXPONENT_FIELD = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("EXPONENT-FIELD", 1,
-            AMOUNT_FIELD.getDelegate().getOffset() + AMOUNT_FIELD.getDelegate().getLength()));
-        STRING_FIELD = new SegmentFieldDefinition<>(0, new VerbatimStringFieldDefinition("STRING-FIELD", 1,
-            EXPONENT_FIELD.getDelegate().getOffset() + EXPONENT_FIELD.getDelegate().getLength()));
+        SegmentedFieldBuilder builder = new SegmentedFieldBuilder();
+        DATE_FIELD = builder.buildUnsignedField("DATE-FIELD", 8);
+        TIME_FIELD6 = builder.buildUnsignedField("TIME-FIELD-6", 6);
+        TIME_FIELD8 = builder.buildUnsignedField("TIME-FIELD-8", 8);
+        AMOUNT_FIELD = builder.buildUnsignedField("AMOUNT-FIELD", 12);
+        EXPONENT_FIELD = builder.buildUnsignedField("EXPONENT-FIELD", 1);
+        STRING_FIELD = builder.buildTrimmedStringField("STRING-FIELD", 1);
       }
 
       static RecordDefinition.SegmentDefinition definition() {

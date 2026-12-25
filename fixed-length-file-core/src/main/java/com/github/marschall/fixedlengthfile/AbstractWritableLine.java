@@ -31,34 +31,6 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
 
   // utility methods
 
-  static int digits(int i) {
-    if (i < 0) {
-      throw new IllegalArgumentException("value must be positive");
-    }
-    int p = 10;
-    for (int j = 1; j < 10; j++) {
-      if (i < p) {
-        return j;
-      }
-      p = 10 * p;
-    }
-    return 10;
-  }
-
-  static int digits(long l) {
-    if (l < 0) {
-      throw new IllegalArgumentException("value must be positive");
-    }
-    long p = 10L;
-    for (int j = 1; j < 19; j++) {
-      if (l < p) {
-        return j;
-      }
-      p = 10 * p;
-    }
-    return 19;
-  }
-
   private void writeString(int segmentStart, StringFieldDefinition field, String s) {
     int offset = segmentStart + field.getOffset();
     int length = field.getLength();
@@ -79,7 +51,7 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
   private void writeUnsignedInt(int segmentStart, UnsignedFieldDefinition field, int value) {
     int offset = segmentStart + field.getOffset();
     int length = field.getLength();
-    int digits = digits(value);
+    int digits = Utils.digits(value);
     int padding = length - digits;
     this.writePaddingNumber(offset, padding);
     int remaining = value;
@@ -93,7 +65,7 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
   private void writeUnsignedLong(int segmentStart, UnsignedFieldDefinition field, long value) {
     int offset = segmentStart + field.getOffset();
     int length = field.getLength();
-    int digits = digits(value);
+    int digits = Utils.digits(value);
     int padding = length - digits;
     writePaddingNumber(offset, padding);
     long remaining = value;
@@ -108,8 +80,9 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
     if (value != null) {
       int yyyyMMdd = value.getYear() * 10000 + value.getMonthValue() * 100 + value.getDayOfMonth();
       writeUnsignedInt(segmentStart, field, yyyyMMdd);
+    } else {
+      writeUnsignedInt(segmentStart, field, 0);
     }
-    // no need for else as line is initialized
   }
 
   private void writeLocalTime(int segmentStart, UnsignedFieldDefinition field, LocalTime value) {
@@ -121,24 +94,37 @@ abstract class AbstractWritableLine implements WritableLine, InitializableLine {
       } else {
         writeUnsignedInt(segmentStart, field, hhmmss);
       } 
+     }else {
+      writeUnsignedInt(segmentStart, field, 0);
     }
-    // no need for else as line is initialized
   }
 
   private void writeLocalDateTime(int segmentStart, UnsignedFieldDefinition dateField, UnsignedFieldDefinition timeField, LocalDateTime value) {
-    writeLocalDate(segmentStart, dateField, value.toLocalDate());
-    writeLocalTime(segmentStart, timeField, value.toLocalTime());
+    if (value != null) {
+      writeLocalDate(segmentStart, dateField, value.toLocalDate());
+      writeLocalTime(segmentStart, timeField, value.toLocalTime());
+    } else {
+      writeLocalDate(segmentStart, dateField, null);
+      writeLocalTime(segmentStart, timeField, null);
+    }
   }
 
   private void writeBigDecimal(int segmentStart, UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,
       BigDecimal value, int scale) {
-    BigDecimal fieldValue = value.movePointRight(scale);
-    if (amountField.getLength() <= 9) {
-      writeUnsignedInt(segmentStart, amountField, fieldValue.intValueExact());
+    boolean isInteger = Utils.fitsIntoInteger(amountField);
+    if (value != null) {
+      BigDecimal fieldValue = value.movePointRight(scale);
+      if (isInteger) {
+        writeUnsignedInt(amountField, fieldValue.intValueExact());
+      } else {
+        writeUnsignedLong(amountField, fieldValue.longValueExact());
+      }
+    } else if (isInteger) {
+      writeUnsignedInt(amountField, 0);
     } else {
-      writeUnsignedLong(segmentStart, amountField, fieldValue.longValueExact());
+      writeUnsignedLong(amountField, 0L);
     }
-    writeUnsignedInt(segmentStart, exponentField, scale);
+    writeUnsignedInt(exponentField, scale);
   }
 
   // public methods

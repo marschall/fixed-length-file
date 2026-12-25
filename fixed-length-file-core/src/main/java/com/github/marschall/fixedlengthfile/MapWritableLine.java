@@ -107,7 +107,7 @@ public final class MapWritableLine implements WritableLine {
   public void writeBigDecimal(UnsignedFieldDefinition amountField, UnsignedFieldDefinition exponentField,
       BigDecimal value, int scale) {
     
-    boolean isInteger = isInteger(amountField);
+    boolean isInteger = Utils.fitsIntoInteger(amountField);
     if (value != null) {
       BigDecimal fieldValue = value.movePointRight(scale);
       if (isInteger) {
@@ -127,7 +127,7 @@ public final class MapWritableLine implements WritableLine {
     if (value < 0) {
       throw new IllegalArgumentException("negative values for field " + field + " not supported, was " + value);
     }
-    if (AbstractWritableLine.digits(value) > field.getLength()) {
+    if (Utils.digits(value) > field.getLength()) {
       throw new IllegalArgumentException("value " + value + " too large for field " + field);
     }
   }
@@ -140,7 +140,7 @@ public final class MapWritableLine implements WritableLine {
     if (value < 0L) {
       throw new IllegalArgumentException("negative values for field " + field + " not supported, was " + value);
     }
-    if (AbstractWritableLine.digits(value) > field.getLength()) {
+    if (Utils.digits(value) > field.getLength()) {
       throw new IllegalArgumentException("value " + value + " too large for field " + field);
     }
   }
@@ -154,6 +154,7 @@ public final class MapWritableLine implements WritableLine {
       throw new IllegalArgumentException("value '" + value + "' too large for field: " + field);
     }
   }
+
   private void assertValue(SegmentFieldDefinition<StringFieldDefinition> field, String value) {
     assertValue(field.getDelegate(), value);
   }
@@ -221,7 +222,7 @@ public final class MapWritableLine implements WritableLine {
       SegmentFieldDefinition<UnsignedFieldDefinition> exponentField, BigDecimal value, int scale) {
     assertSegmentPresent(amountField);
     assertSegmentPresent(exponentField);
-    boolean isInteger = isInteger(amountField);
+    boolean isInteger = Utils.fitsIntoInteger(amountField);
     if (value != null) {
       BigDecimal fieldValue = value.movePointRight(scale);
       if (isInteger) {
@@ -236,14 +237,6 @@ public final class MapWritableLine implements WritableLine {
     }
     writeUnsignedInt(exponentField, scale);
     
-  }
-
-  private static boolean isInteger(SegmentFieldDefinition<UnsignedFieldDefinition> field) {
-    return isInteger(field.getDelegate());
-  }
-  
-  private static boolean isInteger(UnsignedFieldDefinition field) {
-    return field.getLength() <= 9;
   }
 
   public Map<FieldDefinition, Object> getValues() {

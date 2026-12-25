@@ -34,12 +34,13 @@ class MapWritableLineTests {
     static final UnsignedFieldDefinition FIELD7;
 
     static {
-      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-      FIELD1 = new TrimmedStringFieldDefinition("FIELD-1", 6, TYPE.getOffset() + TYPE.getLength());
-      FIELD2 = new TrimmedStringFieldDefinition("FIELD-2", 6, FIELD1.getOffset() + FIELD1.getLength());
-      FIELD3 = new TrimmedStringFieldDefinition("FIELD-3", 6, FIELD2.getOffset() + FIELD2.getLength());
-      FIELD6 = new UnsignedFieldDefinition("FIELD-6", 2, FIELD3.getOffset() + FIELD3.getLength());
-      FIELD7 = new UnsignedFieldDefinition("FIELD-7", 2, FIELD6.getOffset() + FIELD6.getLength());
+      FieldBuilder builder = new FieldBuilder();
+      TYPE = builder.buildTrimmedStringField("TYPE", 1);
+      FIELD1 = builder.buildTrimmedStringField("FIELD-1", 6);
+      FIELD2 = builder.buildTrimmedStringField("FIELD-2", 6);
+      FIELD3 = builder.buildTrimmedStringField("FIELD-3", 6);
+      FIELD6 = builder.buildUnsignedField("FIELD-6", 2);
+      FIELD7 = builder.buildUnsignedField("FIELD-7", 2);
     }
 
     static FixedLengthRecordDefinition definition() {
@@ -55,7 +56,7 @@ class MapWritableLineTests {
 
     static {
       TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-      SEGMENT_INDICATOR = new TrimmedStringFieldDefinition("FIELD-1", 1, TYPE.getOffset() + TYPE.getLength());
+      SEGMENT_INDICATOR = new TrimmedStringFieldDefinition("SI1", 1, TYPE.getOffset() + TYPE.getLength());
     }
 
     static class Segment1 {
@@ -67,15 +68,12 @@ class MapWritableLineTests {
       static final SegmentFieldDefinition<UnsignedFieldDefinition> FIELD7;
 
       static {
-        FIELD1 = new SegmentFieldDefinition<>(0, new TrimmedStringFieldDefinition("FIELD-1", 6, 0));
-        FIELD2 = new SegmentFieldDefinition<>(0, new TrimmedStringFieldDefinition("FIELD-2", 6,
-            FIELD1.getDelegate().getOffset() + FIELD1.getDelegate().getLength()));
-        FIELD3 = new SegmentFieldDefinition<>(0, new TrimmedStringFieldDefinition("FIELD-3", 6,
-            FIELD2.getDelegate().getOffset() + FIELD2.getDelegate().getLength()));
-        FIELD6 = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("FIELD-6", 2,
-            FIELD3.getDelegate().getOffset() + FIELD3.getDelegate().getLength()));
-        FIELD7 = new SegmentFieldDefinition<>(0, new UnsignedFieldDefinition("FIELD-7", 2,
-            FIELD6.getDelegate().getOffset() + FIELD6.getDelegate().getLength()));
+        SegmentedFieldBuilder builder = new SegmentedFieldBuilder();
+        FIELD1 = builder.buildTrimmedStringField("FIELD-1", 6);
+        FIELD2 = builder.buildTrimmedStringField("FIELD-2", 6);
+        FIELD3 = builder.buildTrimmedStringField("FIELD-3", 6);
+        FIELD6 = builder.buildUnsignedField("FIELD-6", 2);
+        FIELD7 = builder.buildUnsignedField("FIELD-7", 2);
       }
 
       static RecordDefinition.SegmentDefinition definition() {
@@ -102,15 +100,16 @@ class MapWritableLineTests {
     static final UnsignedFieldDefinition BIG_INTEGER_FIELD_EXPONENT;
 
     static {
-      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-      DATE_FIELD1 = new UnsignedFieldDefinition("DATE-FIELD1", 8, TYPE.getOffset() + TYPE.getLength());
-      TIME_FIELD1 = new UnsignedFieldDefinition("TIME-FIELD1", 6, DATE_FIELD1.getOffset() + DATE_FIELD1.getLength());
-      DATE_FIELD2 = new UnsignedFieldDefinition("DATE-FIELD2", 8, TIME_FIELD1.getOffset() + TIME_FIELD1.getLength());
-      TIME_FIELD2 = new UnsignedFieldDefinition("TIME-FIELD2", 6, DATE_FIELD2.getOffset() + DATE_FIELD2.getLength());
-      DATE_FIELD3 = new UnsignedFieldDefinition("DATE-FIELD3", 8, TIME_FIELD2.getOffset() + TIME_FIELD2.getLength());
-      TIME_FIELD3 = new UnsignedFieldDefinition("TIME-FIELD3", 8, DATE_FIELD3.getOffset() + DATE_FIELD3.getLength());
-      BIG_INTEGER_FIELD = new UnsignedFieldDefinition("FIELD-6", 6, TIME_FIELD3.getOffset() + TIME_FIELD3.getLength());
-      BIG_INTEGER_FIELD_EXPONENT = new UnsignedFieldDefinition("FIELD-7", 1, BIG_INTEGER_FIELD.getOffset() + BIG_INTEGER_FIELD.getLength());
+      FieldBuilder builder = new FieldBuilder();
+      TYPE = builder.buildTrimmedStringField("TYPE", 1);
+      DATE_FIELD1 = builder.buildUnsignedField("DATE-FIELD1", 8);
+      TIME_FIELD1 = builder.buildUnsignedField("TIME-FIELD1", 6);
+      DATE_FIELD2 = builder.buildUnsignedField("DATE-FIELD2", 8);
+      TIME_FIELD2 = builder.buildUnsignedField("TIME-FIELD2", 6);
+      DATE_FIELD3 = builder.buildUnsignedField("DATE-FIELD3", 8);
+      TIME_FIELD3 = builder.buildUnsignedField("TIME-FIELD3", 8);
+      BIG_INTEGER_FIELD = builder.buildUnsignedField("FIELD-6", 6);
+      BIG_INTEGER_FIELD_EXPONENT = builder.buildUnsignedField("FIELD-7", 1);
     }
 
     static FixedLengthRecordDefinition definition() {
@@ -126,9 +125,10 @@ class MapWritableLineTests {
     static final UnsignedFieldDefinition BIG_INTEGER_FIELD_EXPONENT;
 
     static {
-      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-      BIG_INTEGER_FIELD = new UnsignedFieldDefinition("FIELD-6", 6, TYPE.getOffset() + TYPE.getLength());
-      BIG_INTEGER_FIELD_EXPONENT = new UnsignedFieldDefinition("FIELD-7", 1, BIG_INTEGER_FIELD.getOffset() + BIG_INTEGER_FIELD.getLength());
+      FieldBuilder builder = new FieldBuilder();
+      TYPE = builder.buildTrimmedStringField("TYPE", 1);
+      BIG_INTEGER_FIELD = builder.buildUnsignedField("FIELD-6", 6);
+      BIG_INTEGER_FIELD_EXPONENT = builder.buildUnsignedField("FIELD-7", 1);
     }
 
     static FixedLengthRecordDefinition definition() {
@@ -136,9 +136,55 @@ class MapWritableLineTests {
     }
 
   }
+  
+
+
+  static final class H3 {
+
+    static final StringFieldDefinition TYPE;
+    static final StringFieldDefinition SEGMENT_INDICATOR;
+
+    static {
+      TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
+      SEGMENT_INDICATOR = new TrimmedStringFieldDefinition("SI1", 1, TYPE.getOffset() + TYPE.getLength());
+    }
+
+    static class Segment1 {
+      
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> DATE_FIELD1;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> TIME_FIELD1;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> DATE_FIELD2;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> TIME_FIELD2;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> DATE_FIELD3;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> TIME_FIELD3;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> BIG_INTEGER_FIELD;
+      static final SegmentFieldDefinition<UnsignedFieldDefinition> BIG_INTEGER_FIELD_EXPONENT;
+
+      static {
+        SegmentedFieldBuilder builder = new SegmentedFieldBuilder();
+        DATE_FIELD1 = builder.buildUnsignedField("DATE-FIELD1", 8);
+        TIME_FIELD1 = builder.buildUnsignedField("TIME-FIELD1", 6);
+        DATE_FIELD2 = builder.buildUnsignedField("DATE-FIELD2", 8);
+        TIME_FIELD2 = builder.buildUnsignedField("TIME-FIELD2", 6);
+        DATE_FIELD3 = builder.buildUnsignedField("DATE-FIELD3", 8);
+        TIME_FIELD3 = builder.buildUnsignedField("TIME-FIELD3", 8);
+        BIG_INTEGER_FIELD = builder.buildUnsignedField("FIELD-6", 6);
+        BIG_INTEGER_FIELD_EXPONENT = builder.buildUnsignedField("FIELD-7", 1);
+      }
+
+      static RecordDefinition.SegmentDefinition definition() {
+        return new RecordDefinition.SegmentDefinition(0, S.SEGMENT_INDICATOR, List.of(DATE_FIELD1, TIME_FIELD1, DATE_FIELD2, TIME_FIELD2, DATE_FIELD3, TIME_FIELD3, BIG_INTEGER_FIELD, BIG_INTEGER_FIELD_EXPONENT));
+      }
+    }
+
+    static SegmentedRecordDefinition definition() {
+      return new SegmentedRecordDefinition("H", List.of(TYPE, SEGMENT_INDICATOR), List.of(Segment1.definition()));
+    }
+
+  }
 
   private MapWritableLineCreator lineCreator;
-  
+
   @BeforeEach
   void setUp() {
     this.lineCreator = new MapWritableLineCreator();
@@ -296,6 +342,54 @@ class MapWritableLineTests {
         entry(S.Segment1.FIELD3, ""),
         entry(S.Segment1.FIELD6, 12),
         entry(S.Segment1.FIELD7, 3)
+        ), actual);
+  }
+
+  @Test
+  void writeSegmentedContentHighLevel() {
+    Map<FieldDefinition, Object> actual = writeLine(H3.definition(), List.of(SegmentIndicator.PRESENT), line -> {
+      line.writeLocalDate(H3.Segment1.DATE_FIELD1, LocalDate.of(2001, 4, 5));
+      line.writeLocalTime(H3.Segment1.TIME_FIELD1, LocalTime.of(10, 15, 23));
+      LocalDateTime expectedLocalDateTime2 = LocalDateTime.of(LocalDate.of(2008, 1, 15), LocalTime.of(16, 53, 8));
+      line.writeLocalDateTime(H3.Segment1.DATE_FIELD2, H3.Segment1.TIME_FIELD2, expectedLocalDateTime2);
+      LocalDateTime expectedLocalDateTime3 = LocalDateTime.of(LocalDate.of(2015, 4, 14), LocalTime.of(12, 28, 42, 123456789));
+      line.writeLocalDateTime(H3.Segment1.DATE_FIELD3, H3.Segment1.TIME_FIELD3, expectedLocalDateTime3);
+      line.writeBigDecimal(H3.Segment1.BIG_INTEGER_FIELD, H3.Segment1.BIG_INTEGER_FIELD_EXPONENT, BigDecimal.valueOf(12345L, 2), 2);
+    });
+    assertEquals(Map.ofEntries(
+        entry(H3.TYPE, "H"),
+        entry(H3.SEGMENT_INDICATOR, Character.toString(SegmentIndicator.PRESENT_VALUE)),
+        entry(H3.Segment1.DATE_FIELD1, 20010405),
+        entry(H3.Segment1.TIME_FIELD1, 101523),
+        entry(H3.Segment1.DATE_FIELD2, 20080115),
+        entry(H3.Segment1.TIME_FIELD2, 165308),
+        entry(H3.Segment1.DATE_FIELD3, 20150414),
+        entry(H3.Segment1.TIME_FIELD3, 12284212),
+        entry(H3.Segment1.BIG_INTEGER_FIELD, 12345),
+        entry(H3.Segment1.BIG_INTEGER_FIELD_EXPONENT, 2)
+        ), actual);
+  }
+
+  @Test
+  void writeSegmentedContentHighLevelToNull() {
+    Map<FieldDefinition, Object> actual = writeLine(H3.definition(), List.of(SegmentIndicator.PRESENT), line -> {
+      line.writeLocalDate(H3.Segment1.DATE_FIELD1, null);
+      line.writeLocalTime(H3.Segment1.TIME_FIELD1, null);
+      line.writeLocalDateTime(H3.Segment1.DATE_FIELD2, H3.Segment1.TIME_FIELD2, null);
+      line.writeLocalDateTime(H3.Segment1.DATE_FIELD3, H3.Segment1.TIME_FIELD3, null);
+      line.writeBigDecimal(H3.Segment1.BIG_INTEGER_FIELD, H3.Segment1.BIG_INTEGER_FIELD_EXPONENT, null, 2);
+    });
+    assertEquals(Map.ofEntries(
+        entry(H3.TYPE, "H"),
+        entry(H3.SEGMENT_INDICATOR, Character.toString(SegmentIndicator.PRESENT_VALUE)),
+        entry(H3.Segment1.DATE_FIELD1, 0),
+        entry(H3.Segment1.TIME_FIELD1, 0),
+        entry(H3.Segment1.DATE_FIELD2, 0),
+        entry(H3.Segment1.TIME_FIELD2, 0),
+        entry(H3.Segment1.DATE_FIELD3, 0),
+        entry(H3.Segment1.TIME_FIELD3, 0),
+        entry(H3.Segment1.BIG_INTEGER_FIELD, 0),
+        entry(H3.Segment1.BIG_INTEGER_FIELD_EXPONENT, 2)
         ), actual);
   }
 

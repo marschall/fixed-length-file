@@ -58,12 +58,13 @@ class FixedLengthFileParserTests {
       static final StringFieldDefinition S3;
       
       static {
-        TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-        FIELD2 = new TrimmedStringFieldDefinition("FIELD-2", 3, TYPE.getOffset() + TYPE.getLength());
-        FIELD3 = new UnsignedFieldDefinition("FIELD-3", 3, FIELD2.getOffset() + FIELD2.getLength());
-        S1 = new TrimmedStringFieldDefinition("SEGMENT_INDICATOR", 1, FIELD3.getOffset() + FIELD3.getLength());
-        S2 = new TrimmedStringFieldDefinition("S2", 1, S1.getOffset() + S1.getLength());
-        S3 = new TrimmedStringFieldDefinition("S3", 1, S2.getOffset() + S2.getLength());
+        FieldBuilder builder = new FieldBuilder();
+        TYPE = builder.buildTrimmedStringField("TYPE", 1);
+        FIELD2 = builder.buildTrimmedStringField("FIELD-2", 3);
+        FIELD3 = builder.buildUnsignedField("FIELD-3", 3);
+        S1 = builder.buildTrimmedStringField("SEGMENT_INDICATOR", 1);
+        S2 = builder.buildTrimmedStringField("S2", 1);
+        S3 = builder.buildTrimmedStringField("S3", 1);
       }
 
       static RecordDefinition definition() {
@@ -109,8 +110,9 @@ class FixedLengthFileParserTests {
       static final StringFieldDefinition FIELD1;
 
       static {
-        TYPE = new TrimmedStringFieldDefinition("TYPE", 1, 0);
-        FIELD1 = new TrimmedStringFieldDefinition("FIELD-1", 1, TYPE.getOffset() + TYPE.getLength());
+        FieldBuilder builder = new FieldBuilder();
+        TYPE = builder.buildTrimmedStringField("TYPE", 1);
+        FIELD1 = builder.buildTrimmedStringField("FIELD-1", 1);
       }
 
       static RecordDefinition definition() {
